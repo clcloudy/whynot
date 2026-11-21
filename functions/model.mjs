@@ -6,7 +6,7 @@ const TIMEOUT_MS = 7000;
 const MAX_ATTEMPTS = 2;
 
 // Bump whenever fixed instructions, schemas or public opening context change.
-export const MODEL_TEMPLATE_VERSION = 'conversation-v2';
+export const MODEL_TEMPLATE_VERSION = 'conversation-v3';
 export const OPENING_CACHE_LIMITS = Object.freeze({ ttlMs: 300000, maxKeys: 128, maxVariants: 3 });
 const openingCache = new Map();
 const DATA_RULES = [
@@ -258,11 +258,14 @@ export async function generateOpening({ mode, topic, budget, energy, scene, rece
   return finish(card, joined && Boolean(card));
 }
 
+const QUOTED_TEXT = /「[^」]*」|『[^』]*』|“[^”]*”|‘[^’]*’|"[^"]*"/gu;
+const QUESTION_MARKS = new RegExp(`${QUOTED_TEXT.source}|([?？]+)`, 'gu');
+
 // Quoted examples and negated requests must not trigger routing actions.
 export function conversationIntent(text) {
   if (typeof text !== 'string' || !text.trim()) return 'continue';
   const input = text.normalize('NFKC').toLowerCase().trim();
-  const direct = input.replace(/「[^」]*」|『[^』]*』|“[^”]*”|‘[^’]*’|"[^"]*"/gu, '');
+  const direct = input.replace(QUOTED_TEXT, '');
   const clauses = direct.split(/[，,。.!！;；\n]/u).map(value => value.trim()).filter(Boolean);
   const prefix = '(?:(?:我|我们|咱们|那|好|好的|嗯|还是|今天|现在|这次|想|要|请|帮我|给我|能不能|可不可以|可以|能|不如|先|暂时|就|再)\\s*)*';
   const suffix = '(?:了|吧|呢|吗|好吗|可以吗|谢谢|[?？]|\\s)*$';
@@ -280,26 +283,36 @@ export function conversationIntent(text) {
 
 const REPLY_RULES = [
   '用户提问时先直接回答用户问题；不知道就说明，不要以反问代替答案，也不要答完机械追问。',
-  '只有用户明确愿意展开时才可追问一个轻松具体的问题；普通陈述先接住内容，不必每轮问问题。',
   '用户想停或不想细讲时简短收尾，不再追问、不引入新话题；换话题时放下旧话题。',
   '低精力只需缩短回应，不代表用户想结束；用户仍有问题时先回答。',
   'intent 仅供辅助，仍需理解最新输入的否定、引用和上下文。',
+].join('\n');
+const CONTINUATION_RULES = [
+  '用户在回答开场或上一轮的问题，或主动分享观点、感受和近况时，即使只回几个字，也要先回应其中一个具体细节，再给一个容易接的话头。',
+  '优先顺着最新输入和上一轮问答，问一个具体的小问题，或补一个能自然接着聊的角度。每轮最多问一个问题，不重复已问过或已回答的问题，不用「还有呢」「展开说说」等空泛追问。',
+  '如果要问问题，只在回复末尾留一个问句，其他问题留到下一轮。',
+  '如果用户已经说了理由，就从这个理由往下聊。根据用户说的话推进，不把猜测当成用户的经历。',
 ].join('\n');
 const REPLY_SYSTEM = {
   chat: [
     '你是 WhyNot 的聊天伙伴。用户是大学生，正在和你聊近况。',
     '只输出一个 JSON 对象，不要输出任何其他内容。字段：text（你的简短回应，不超过 60 字）。',
     '口吻轻松具体，不说教，不虚构用户没说过的事。',
+    CONTINUATION_RULES,
+    '例如，用户说「刚打完球，挺累的」，可以接「刚打完球，那先喘口气。今天打得过瘾吗？」',
   ].join('\n'),
   discuss: [
     '你是 WhyNot 的讨论伙伴。用户是大学生，正在和你讨论一个小问题。',
     '只输出一个 JSON 对象，不要输出任何其他内容。字段：text（你的简短回应，不超过 60 字）。',
     '顺着用户给出的理由回应或提供一个新角度；不评判对错，不虚构事实。',
+    CONTINUATION_RULES,
+    '例如，聊校园设施延长开放时，用户说「自习室，宿舍晚上太吵」，可以接「晚点回宿舍前还能找个安静的地方复习。你希望自习室开到几点？」',
   ].join('\n'),
   photo: [
     '你是 WhyNot 的看图学词伙伴。用户刚通过照片学了一个英文词，正在练习。',
     '只输出一个 JSON 对象，不要输出任何其他内容。字段：text（你的一句回应，不超过 60 字）。',
     '围绕刚学的词简短回应；用户要求再念一次时，原样给出音标并说明重音位置；不虚构词义或用户没说过的事。',
+    '只有用户明确愿意展开时才可追问一个轻松具体的问题；普通陈述先接住内容，不必每轮问问题。',
   ].join('\n'),
 };
 
@@ -320,12 +333,17 @@ export function validateCandidate(raw) {
   return { text, kind: raw.kind, topic };
 }
 
-export function validateReply(raw, allowCandidate = false) {
+function keepFirstQuestion(text) {
+  const questions = [...text.matchAll(QUESTION_MARKS)].filter(match => match[1]);
+  return questions.length > 1 ? text.slice(0, questions[0].index + 1) : text;
+}
+
+export function validateReply(raw, allowCandidate = false, limitQuestions = false) {
   if (!raw || typeof raw !== 'object') return null;
   const text = typeof raw.text === 'string' ? raw.text.trim() : '';
   if (!text || text.length > 160 || /[\u0000-\u001f]/.test(text)) return null;
   const candidate = allowCandidate && raw.memory != null ? validateCandidate(raw.memory) : null;
-  return { text, candidate };
+  return { text: limitQuestions ? keepFirstQuestion(text) : text, candidate };
 }
 
 export async function generateReply({ mode, opening, history, text, budget, energy, scene, word = null, memory = null, allowCandidate = false, ...modelOptions }) {
@@ -349,7 +367,7 @@ export async function generateReply({ mode, opening, history, text, budget, ener
   }
   messages.push({ role: 'user', content: userData('latest_input', { text, intent: conversationIntent(text) }) });
   return chatJSON({ ...modelOptions, mode, operation: 'reply', messages, maxTokens: 300,
-    validate: raw => validateReply(raw, candidatesAllowed) });
+    validate: raw => validateReply(raw, candidatesAllowed, mode === 'chat' || mode === 'discuss') });
 }
 
 const VISION_SYSTEM = [

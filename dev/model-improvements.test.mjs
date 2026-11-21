@@ -81,7 +81,9 @@ test('reply has a fixed system prefix including candidate rules; all dynamic mes
   assert.equal(first[0].role, 'system');
   assert.equal(first[0].content, second[0].content);
   assert.match(first[0].content, /先直接回答用户问题/);
-  assert.match(first[0].content, /只有用户明确愿意展开/);
+  assert.match(first[0].content, /即使只回几个字，也要先回应其中一个具体细节，再给一个容易接的话头/);
+  assert.match(first[0].content, /每轮最多问一个问题，不重复已问过或已回答的问题/);
+  assert.doesNotMatch(first[0].content, /只有用户明确愿意展开/);
   assert.match(first[0].content, /简短收尾/);
   assert.match(first[0].content, /memory 对象/);
   assert.match(first[0].content, /kind（status 或 word）/);
@@ -387,7 +389,7 @@ test('missing key and unsupported modes do not fetch or manufacture a normal rep
   assert.equal(fetch.mock.callCount(), 0);
 });
 
-test('actual API: opening/reply success, database-owned three-turn history and no-model 503', async t => {
+test('actual API: chat and discussion follow-ups, recent history, closing and model failures', async t => {
   const [{ PGlite }, { application }, { createPostgresDb }] = await Promise.all([
     import('@electric-sql/pglite'), import('../functions/routes.mjs'), import('../functions/database.mjs'),
   ]);
@@ -404,9 +406,9 @@ test('actual API: opening/reply success, database-owned three-turn history and n
   }
   const captured = [], metrics = [];
   t.mock.method(console, 'info', line => metrics.push(JSON.parse(line)));
-  let base, apiKey, modelFailure = false;
+  let base, apiKey, modelFailure = false, random = () => 0;
   const env = { get: name => name === 'MODEL_API_KEY' ? apiKey : name === 'MODEL_ENDPOINT' ? `${base}/model` : undefined };
-  const handle = application({ db, BackendError, env, random: () => 0 });
+  const handle = application({ db, BackendError, env, random: () => random() });
   const server = createServer(async (incoming, outgoing) => {
     try {
       const chunks = [];
@@ -417,8 +419,12 @@ test('actual API: opening/reply success, database-owned three-turn history and n
         const request = JSON.parse(body.toString());
         captured.push(request);
         for (const message of request.messages.filter(message => message.role === 'assistant')) JSON.parse(message.content);
+        const latest = JSON.parse(request.messages.at(-1).content).untrusted_user_data;
+        const reply = latest.text === '体育馆，根本不够用'
+          ? { text: '「体育馆够用吗？」得看大家什么时候有空。你最想延长哪个时段？周末也要延长吗？' }
+          : rawReply;
         result = modelFailure ? response(rawReply, undefined, 500)
-          : response(request.messages[0].content.includes('开场生成器') ? rawOpening() : rawReply);
+          : response(request.messages[0].content.includes('开场生成器') ? rawOpening() : reply);
       } else {
         result = await handle({ request: new Request(base + incoming.url, { method: incoming.method, headers: incoming.headers, body }) });
       }
@@ -469,4 +475,37 @@ test('actual API: opening/reply success, database-owned three-turn history and n
   assert.equal(failed.status, 503);
   assert.equal(failed.data.error, 'MODEL_UNAVAILABLE');
   assert.deepEqual(metrics.filter(event => event.event === 'model_attempt').slice(-2).map(event => event.success), [false, false]);
+
+  // Start a fresh discussion on the built-in campus-hours topic.
+  token = undefined;
+  apiKey = undefined;
+  modelFailure = false;
+  assert.equal((await call('/session')).status, 200);
+  const rolls = [0.5, 0];
+  random = () => rolls.shift() ?? 0;
+  const discussion = await call('/interactions', { request_id: randomUUID(), scene: 'desk', energy: 'steady', budget: 5 });
+  assert.equal(discussion.status, 201);
+  assert.equal(discussion.data.mode, 'discuss');
+  assert.equal(discussion.data.topic, 'campus-hours');
+  const discussionPath = `/interactions/${discussion.data.id}/turns`;
+  apiKey = 'api-integration-test-key';
+  const first = await call(discussionPath, { request_id: randomUUID(), version: 1, text: '体育馆，根本不够用' });
+  assert.equal(first.status, 201);
+  assert.equal(first.data.reply, '「体育馆够用吗？」得看大家什么时候有空。你最想延长哪个时段？');
+  const firstPrompt = captured.at(-1).messages;
+  assert.match(firstPrompt[0].content, /先回应其中一个具体细节，再给一个容易接的话头/);
+  assert.match(firstPrompt[0].content, /如果用户已经说了理由，就从这个理由往下聊/);
+  assert.doesNotMatch(firstPrompt[0].content, /只有用户明确愿意展开/);
+  assert.deepEqual(JSON.parse(firstPrompt.at(-1).content).untrusted_user_data, { text: '体育馆，根本不够用', intent: 'continue' });
+
+  const second = await call(discussionPath, { request_id: randomUUID(), version: first.data.version, text: '晚上，课后才能去' });
+  assert.equal(second.status, 201);
+  const secondPrompt = captured.at(-1).messages;
+  assert.equal(JSON.parse(secondPrompt.at(-2).content).text, first.data.reply);
+  assert.equal(JSON.parse(secondPrompt.at(-1).content).untrusted_user_data.text, '晚上，课后才能去');
+  const beforeClosing = captured.length;
+  const closing = await call(discussionPath, { request_id: randomUUID(), version: second.data.version, text: '不想细讲了' });
+  assert.equal(closing.status, 201);
+  assert.equal(closing.data.reply, '好，今天就聊到这儿。');
+  assert.equal(captured.length, beforeClosing);
 });
