@@ -102,7 +102,7 @@ async function chatJSON({ apiKey, messages, maxTokens, endpoint = ENDPOINT, mode
   });
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
     const started = performance.now();
-    let usage = normalizeUsage(), success = false;
+    let usage = normalizeUsage(), success = false, httpStatus = null;
     try {
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -111,6 +111,7 @@ async function chatJSON({ apiKey, messages, maxTokens, endpoint = ENDPOINT, mode
         redirect: 'error',
         signal: AbortSignal.timeout(TIMEOUT_MS),
       });
+      httpStatus = response.status;
       // Error responses can include billed usage; malformed 4xx bodies must not retry.
       let payload = null;
       try { payload = await response.json(); } catch {}
@@ -132,7 +133,7 @@ async function chatJSON({ apiKey, messages, maxTokens, endpoint = ENDPOINT, mode
     } finally {
       emitMetric(onMetric, {
         event: 'model_attempt', operation, mode,
-        attempt: attempt + 1, duration_ms: Math.max(0, Math.round(performance.now() - started)), success,
+        attempt: attempt + 1, duration_ms: Math.max(0, Math.round(performance.now() - started)), success, http_status: httpStatus,
         ...usage, config_version: version, template_version: MODEL_TEMPLATE_VERSION,
       });
     }

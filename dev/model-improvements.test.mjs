@@ -125,12 +125,13 @@ test('anonymous per-attempt metrics have an allowlisted shape and SHA-256 config
   await generateReply(options);
   const event = events[0];
   assert.equal(fetch.mock.callCount(), 1);
-  assert.deepEqual(Object.keys(event).sort(), ['event', 'operation', 'mode', 'attempt', 'duration_ms', 'success',
+  assert.deepEqual(Object.keys(event).sort(), ['event', 'operation', 'mode', 'attempt', 'duration_ms', 'success', 'http_status',
     'input_tokens', 'cached_input_tokens', 'output_tokens', 'config_version', 'template_version'].sort());
   assert.equal(event.event, 'model_attempt');
   assert.equal(event.operation, 'reply');
   assert.equal(event.attempt, 1);
   assert.equal(event.success, true);
+  assert.equal(event.http_status, 200);
   assert.ok(Number.isFinite(event.duration_ms) && event.duration_ms >= 0);
   assert.equal(event.config_version, createHash('sha256').update(JSON.stringify([options.endpoint, options.model, options.apiKey])).digest('hex'));
   assert.equal(event.template_version, MODEL_TEMPLATE_VERSION);
@@ -192,6 +193,7 @@ test('HTTP errors retain reported usage; malformed 4xx bodies never retry', asyn
   assert.equal(await generateReply(replyOptions({ onMetric: event => events.push(event) })), null);
   assert.equal(denied.mock.callCount(), 1);
   assert.equal(events.at(-1).input_tokens, null);
+  assert.deepEqual(events.map(event => event.http_status), [500, 200, 401]);
 });
 
 test('a broken metric observer never changes a response or causes extra retries', async t => {
