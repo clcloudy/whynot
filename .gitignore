@@ -6,3 +6,7 @@ node_modules/
 .workbuddy/
 deliverables/.build/
 deliverables/.qoder-office-docx-locks/
+deliverables/**/edge-*/
+output/
+deliverables/redesign-v5-p2.2/*-detached*.log
+deliverables/redesign-v5-p2.2/*-live*.log

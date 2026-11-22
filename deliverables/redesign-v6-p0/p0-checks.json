@@ -1,0 +1,86 @@
+{
+  "date": "2026-11-22",
+  "stage": "V6-P0",
+  "checks": [
+    {
+      "name": "11 票头搬出表单",
+      "passed": true,
+      "detail": "{\"hasTell\":true,\"hasSheet\":true,\"tellIsSheet\":true,\"formInsideTell\":true,\"headerInTell\":true,\"headerInForm\":false,\"resultAfterForm\":true,\"resultInDispenser\":true,\"dockInAnchor\":true,\"describedBy\":\"lane-desc\",\"desc\":\"此刻线 · 站台 03。一张单程票：你挑一个时间跨度，票就开到你选的那一刻。三格填完就能出票。\",\"resultHidden\":true}"
+    },
+    {
+      "name": "结果位于表单之后且包在 dispenser",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "sr-only 语境绑定表单",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "READY 可出票",
+      "passed": true,
+      "detail": "{\"phase\":\"READY\",\"step\":3,\"disabled\":false,\"scrollY\":0,\"formVisible\":true,\"tellH\":405}"
+    },
+    {
+      "name": "ISSUING 表单保持可见",
+      "passed": true,
+      "detail": "{\"busy\":true,\"phase\":\"ISSUING\",\"formVisible\":true,\"resultHidden\":false}"
+    },
+    {
+      "name": "出票完成进入 TICKET 且表单隐藏",
+      "passed": true,
+      "detail": "{\"phase\":\"TICKET\",\"busy\":false,\"formHidden\":true}"
+    },
+    {
+      "name": "1 缝：dispenser.top − ticket.bottom ≡ −2",
+      "passed": true,
+      "detail": "seam -2"
+    },
+    {
+      "name": "拉出首帧 scrollY 不变且滚动 API 计数 0",
+      "passed": true,
+      "detail": "{\"start\":0,\"end\":0,\"calls\":0,\"trace\":[0]}"
+    },
+    {
+      "name": "纸底 20px 是纸且无裁剪",
+      "passed": true,
+      "detail": "{\"gap\":20,\"clip\":\"none\",\"overflow\":\"visible\"}"
+    },
+    {
+      "name": "齿孔从票头连续到缝",
+      "passed": true,
+      "detail": "{\"mask\":\"radial-gradient(4px at 8px 0px, rgba(0, 0, 0, 0) 3.6px, rgb(0, 0, 0) 4.2px), radial-gradient(4px at 8px 100%, rgba(0, 0, 0, 0) 3.6px, rgb(0, 0, 0) 4.2px)\",\"repeat\":\"repeat-x, repeat-x\",\"gap\":0,\"contains\":true,\"seam\":-2}"
+    },
+    {
+      "name": "机身钉在缝上",
+      "passed": true,
+      "detail": "{\"dockTop\":494.36,\"tellBottom\":496.359375}"
+    },
+    {
+      "name": "票头号与结果同号",
+      "passed": true,
+      "detail": "{\"code\":\"7PME\",\"cardCode\":\"THIS PASS · NOW-7PME | 有效 | NOW-7PME\",\"expected\":\"7PME\"}"
+    },
+    {
+      "name": "票面在表单隐藏后保持锁高",
+      "passed": true,
+      "detail": "{\"locked\":\"405px\",\"height\":405,\"var\":\"405px\"}"
+    },
+    {
+      "name": "多个 scrollY 采样缝恒为 −2",
+      "passed": true,
+      "detail": "[{\"target\":0,\"scrollY\":0,\"seam\":-2},{\"target\":80,\"scrollY\":80,\"seam\":-2},{\"target\":160,\"scrollY\":160,\"seam\":-2}]"
+    },
+    {
+      "name": "纸底区域命中的是纸卡本体",
+      "passed": true,
+      "detail": "{\"y\":707.1875,\"bottom\":717.1875,\"inside\":true,\"tag\":\"card card-pull\"}"
+    },
+    {
+      "name": "复位：票号回 0417、表单回来、结果隐藏、锁高解除",
+      "passed": true,
+      "detail": "{\"code\":\"WN-0417\",\"formVisible\":true,\"resultHidden\":true,\"tellHeight\":\"\",\"dispenserClass\":\"dispenser\"}"
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "date": "2026-11-22",
+  "stage": "V6-P1 scene",
+  "checks": [
+    {
+      "name": "出票后月台停站",
+      "passed": true,
+      "detail": "stopped"
+    },
+    {
+      "name": "首次交互触发离站",
+      "passed": true,
+      "detail": "departing"
+    },
+    {
+      "name": "离站只动远景：头灯不到零且世界不反向",
+      "passed": true,
+      "detail": "{\"phase\":\"departing\",\"head\":\"0.545055\",\"world\":\"matrix(1.03, 0, 0, 1.03, 0, 0)\",\"reflect\":\"none\",\"trainRight\":1245}"
+    },
+    {
+      "name": "900ms 后入库且车在画外",
+      "passed": true,
+      "detail": "{\"phase\":\"garage\",\"parked\":\"1\",\"trainRight\":-946,\"head\":\"0.3\"}"
+    },
+    {
+      "name": "15s 空闲自动离站",
+      "passed": true,
+      "detail": "{\"before\":\"stopped\",\"auto\":\"garage\"}"
+    },
+    {
+      "name": "失败文案含条件还在且焦点在横幅标题",
+      "passed": true,
+      "detail": "{\"phase\":\"departing\",\"text\":\"网络好像断了，已选条件还在。再试一次？\",\"focused\":true,\"role\":\"alert\"}"
+    },
+    {
+      "name": "已进站失败通过不停站",
+      "passed": true,
+      "detail": "departing"
+    },
+    {
+      "name": "重试重放进站",
+      "passed": true,
+      "detail": "arriving"
+    },
+    {
+      "name": "重试后回到结果票",
+      "passed": true,
+      "detail": ""
+    }
+  ]
+}

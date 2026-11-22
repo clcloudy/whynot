@@ -255,7 +255,7 @@ export default async function run(group = 'state') {
       check(`${width}px四键一行且均≥44`, sizes.every(r => r.width >= 43.99 && r.height >= 43.99 && r.top === sizes[0].top), JSON.stringify(sizes.map(r => [r.width, r.height])));
       check(`${width}px四键等宽`, Math.max(...sizes.map(r => r.width)) - Math.min(...sizes.map(r => r.width)) < 1);
       if (width === 390) check('390px卡宽350', card.width === 350);
-      if (width === 768) check('768px单列且票宽460', w.getComputedStyle(d.querySelector('.board')).gridTemplateColumns.split(' ').length === 1 && Math.round(d.querySelector('.ticket-col').getBoundingClientRect().width) === 460 && d.querySelector('.page').getBoundingClientRect().width === 768);
+      if (width === 768) check('768px单列且票宽340', w.getComputedStyle(d.querySelector('.board')).gridTemplateColumns.split(' ').length === 1 && Math.round(d.querySelector('.ticket-col').getBoundingClientRect().width) === 340 && d.querySelector('.page').getBoundingClientRect().width === 768);
     }
     frame.style.width = '320px'; frame.style.height = '568px';
     d.documentElement.style.fontSize = '32px';
@@ -352,7 +352,7 @@ export default async function run(group = 'state') {
     w.fetch = (url, init) => { themeRequests++; return native(url, init); };
     p.fetch = (url, init) => { themeRequests++; return laneFetch(url, init); };
     const textSelectors = ['.masthead .brand-name', '.masthead-date', '.guide p', '.foot', '.settings', '.about h2', '.about p', '.about legend', '.share-note', '.card h2', '.first-label', '.first-text', '.detail', '.cat', '.gauge-label', '.feedback button', '.swap', '.ticket-context .context-key'];
-    const laneSelectors = ['.f-q', '.field.is-active .opts label', '.progress span', '.progress b'];
+    const laneSelectors = ['.f-q', '.field.is-active .opts label', '.f-name', '.f-val'];
     for (const dark of [false, true]) {
       media.forEach(rule => { rule.media.mediaText = dark ? 'all' : 'not all'; });
       for (const theme of ['system', 'light', 'dark']) {
@@ -363,26 +363,26 @@ export default async function run(group = 'state') {
         check(`${key}页外与票面普通文字对比度≥4.5`, contrasts.every(x => x.ratio >= 4.5), JSON.stringify(contrasts));
         const shadows = [d.querySelector('.card')].filter(node => visible(node) && css(node).boxShadow !== 'none');
         check(`${key}结果票保留纸张投影`, shadows.length === 1 && shadows[0].classList.contains('card') && css(shadows[0]).boxShadow.includes('26px'));
-        const laneShadows = [...laneDoc.querySelectorAll('#lane-form, #lane-form *, .progress, .progress *')].filter(node => visible(node, p) && css(node).boxShadow !== 'none').map(node => css(node).boxShadow);
+        const laneShadows = [...laneDoc.querySelectorAll('#lane-form, #lane-form *')].filter(node => visible(node, p) && css(node).boxShadow !== 'none').map(node => css(node).boxShadow);
         check(`${key}通道纸面不叠加硬投影`, laneShadows.every(shadow => shadow.includes('inset') || /0px -?1px/.test(shadow)) && css(laneDoc.querySelector('.sheet')).filter.includes('drop-shadow'));
         check(`${key}首格选项文字对纸面≥4.5`, css(option).color === 'rgb(27, 35, 52)' && contrast(css(option).color, background(option)) >= 4.5);
         check(`${key}主题与换票保持中性色`, [...d.querySelectorAll('input[name="theme"]:checked + label')].every(n => css(n).backgroundColor !== css(option).backgroundColor) && css(d.querySelector('.swap')).color === 'rgb(27, 35, 52)');
         stationInput(0, laneDoc).focus({ preventScroll: true });
-        check(`${key}首站单选焦点对表面≥3`, focusPass('.opts input:focus + label', option, background(option)), focusDetail());
-        for (const node of [settings, d.querySelector('.card h2')]) {
+        check(`${key}首站单选焦点对表面≥3`, focusPass('.opts input:focus-visible + label', option, background(option)), focusDetail());
+        for (const node of [settings, d.querySelector('.card .swap')]) {
           node.focus({ preventScroll: true });
-          check(`${key}/${node === settings ? '页脚' : '票面'}焦点对表面≥3`, focusPass(node === settings ? '.settings:focus' : '.card h2:focus', node, background(node)), focusDetail());
+          check(`${key}/${node === settings ? '页脚' : '票面'}焦点对表面≥3`, focusPass(node === settings ? '.settings:focus-visible' : '.card :focus-visible', node, background(node)), focusDetail());
         }
         d.getElementById('theme-system').focus({ preventScroll: true });
         const themeLabel = d.querySelector('label[for="theme-system"]');
-        check(`${key}主题单选外圈对面板≥3`, focusPass('.about .chips input:focus + label', themeLabel, css(d.getElementById('about')).backgroundColor), focusDetail());
+        check(`${key}主题单选外圈对面板≥3`, focusPass('.about .chips input:focus-visible + label', themeLabel, css(d.getElementById('about')).backgroundColor), focusDetail());
       }
     }
     media.forEach((rule, i) => { rule.media.mediaText = savedMedia[i]; });
     check('切换主题不改票据或提交请求', state().card.id === cardId && !state().busy && themeRequests === 0);
     check('票面有印刷网点与套色偏移', css(d.querySelector('.card')).backgroundImage.includes('radial-gradient') && css(laneDoc.querySelector('.sheet')).backgroundImage.includes('radial-gradient') && css(d.querySelector('.card h2')).textShadow !== 'none');
     w.fetch = native;
-    const boxes = () => [...d.querySelectorAll('.masthead,.card,.card *,.foot,.about,.about *'), ...laneDoc.querySelectorAll('#lane-form,.field.is-active,.field.is-active *,.progress,.progress *')].map(node => { const r = node.getBoundingClientRect(), win = node.ownerDocument.defaultView; return [r.left + win.scrollX, r.top + win.scrollY, r.width, r.height]; });
+    const boxes = () => [...d.querySelectorAll('.masthead,.card,.card *,.foot,.about,.about *'), ...laneDoc.querySelectorAll('#lane-form,.field.is-active,.field.is-active *')].map(node => { const r = node.getBoundingClientRect(), win = node.ownerDocument.defaultView; return [r.left + win.scrollX, r.top + win.scrollY, r.width, r.height]; });
     for (const [width, font] of [[320, 16], [390, 16], [768, 16], [320, 32]]) {
       frame.style.width = probe.style.width = `${width}px`; root.style.fontSize = laneDoc.documentElement.style.fontSize = `${font}px`;
       w.applyTheme('light'); p.applyTheme('light'); await pause(200); const light = boxes();
@@ -664,10 +664,11 @@ export default async function run(group = 'state') {
     }
     media.forEach((rule, i) => { rule.media.mediaText = originalMedia[i]; });
     selectTheme('light');
+    w.__setAtmos('dawn');
     const lightScene = w.getComputedStyle(d.querySelector('.stage')).backgroundImage;
-    const lightTitle = w.getComputedStyle(d.querySelector('.ghost')).color;
+    const lightTitle = w.getComputedStyle(d.querySelector('.masthead .brand-name')).color;
     selectTheme('dark');
-    check('深浅主题同时改变月台与纸外文字', lightScene !== w.getComputedStyle(d.querySelector('.stage')).backgroundImage && lightTitle === 'rgb(27, 35, 52)' && w.getComputedStyle(d.querySelector('.ghost')).color === 'rgb(246, 242, 232)');
+    check('深浅主题同时改变月台与纸外文字', lightScene !== w.getComputedStyle(d.querySelector('.stage')).backgroundImage && lightTitle === 'rgb(27, 35, 52)' && w.getComputedStyle(d.querySelector('.masthead .brand-name')).color === 'rgb(246, 242, 232)');
     check('显式主题写入存储', w.localStorage.getItem(key) === 'dark');
     selectTheme('system');
     check('跟随系统清除覆盖值', w.localStorage.getItem(key) === null && !root.hasAttribute('data-theme'));
@@ -884,7 +885,7 @@ export default async function run(group = 'state') {
       check('lane/进站编排不依赖可见帧启动', ['arriving', 'stopped', 'resting'].includes(d.querySelector('.stage').dataset.phase));
       check('lane/初始是一张三格空票且不自动出票', !form.hidden && d.getElementById('result').hidden && lane().step === 0 && lane().phase === 'AT_FIELD_1' && lane().values.every(value => value === null) && doneValues().every(value => !value) && d.getElementById('issue').disabled && !state().card && openingCalls.length === 0);
       check('lane/状态公开且html同步', Number.isInteger(lane().epoch) && lane().epoch >= 0 && root.dataset.laneState === lane().phase && d.body.dataset.phase === lane().phase);
-      check('lane/票面骨架完整且齿孔票头基线存在', !!form.querySelector('.perf') && !!form.querySelector('.thead') && !!form.querySelector('.band') && getComputedStyle(form).maskImage.includes('radial-gradient'));
+      check('lane/票面骨架完整且齿孔票头基线存在', !!d.querySelector('.tell .perf') && !!d.querySelector('.tell .thead') && !!d.querySelector('.tell .band') && !form.querySelector('.perf,.thead,.band') && getComputedStyle(d.querySelector('.tell')).maskImage.includes('radial-gradient'));
       check('lane/退役控件全部移除而非隐藏兼容', !d.querySelector('#ask,.panel,.seg,#scene-toggle,#scene-panel,#lane-collection,.lane,.station-ticket'));
       const contract = [
         ['budget', 'b3', '3', 0], ['budget', 'b5', '5', 0], ['budget', 'b10', '10', 0], ['budget', 'b15', '15', 0],
@@ -910,7 +911,7 @@ export default async function run(group = 'state') {
       pick('esteady'); await pause(60);
       pick('snone'); await pause(80);
       check('lane/三格填完进入READY且主按钮可点', lane().phase === 'READY' && lane().step === 3 && doneValues().every(Boolean) && [...form.querySelectorAll('.f-val')].map(node => node.textContent).join('·') === '10 分钟·还可以·跳过' && !d.getElementById('issue').disabled && d.activeElement === d.getElementById('issue'));
-      check('lane/进度条与播报同步', [...d.querySelectorAll('.progress li')].every(node => node.classList.contains('is-done')) && d.getElementById('band-num').textContent === '+10′' && d.getElementById('lane-status').getAttribute('role') === 'status' && d.getElementById('lane-status').textContent.includes('三格齐了'));
+      check('lane/进度条与播报同步', [...d.querySelectorAll('#lane-form .field')].every(node => node.classList.contains('is-done')) && d.getElementById('band-num').textContent === '+10′' && d.getElementById('lane-status').getAttribute('role') === 'status' && d.getElementById('lane-status').textContent.includes('三格齐了'));
 
       click('.field[data-step="0"] .f-edit'); await pause(60);
       check('lane/点改回到已填格并保留选择', at(0) && d.activeElement === d.getElementById('b10') && fields[0].classList.contains('is-active'));
@@ -922,7 +923,7 @@ export default async function run(group = 'state') {
       d.getElementById('issue').click();
       await waitFor(() => state().busy && openingCalls.length === 1, '票面单次实际请求', 3000);
       check('lane/出票只开启一个互动并传完整条件及UUID', recommendationCalls.length === 0 && feedbackCalls.length === 0 && Object.entries(firstSnapshot).every(([key, value]) => openingCalls[0][key] === value) && /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(openingCalls[0].request_id) && openingCalls[0].supports.includes('image'));
-      check('lane/ISSUING同步结果busy且三格齐了', lane().phase === 'ISSUING' && root.dataset.laneState === 'ISSUING' && d.getElementById('result').getAttribute('aria-busy') === 'true' && d.getElementById('result').getAttribute('aria-label').includes('出票中') && form.hidden && doneValues().every(Boolean));
+      check('lane/ISSUING同步结果busy且三格齐了', lane().phase === 'ISSUING' && root.dataset.laneState === 'ISSUING' && d.getElementById('result').getAttribute('aria-busy') === 'true' && d.getElementById('result').getAttribute('aria-label').includes('出票中') && !form.hidden && form.inert && doneValues().every(Boolean));
       const issuingEpoch = lane().epoch, locked = JSON.stringify(w.conditions());
       d.getElementById(firstSnapshot.budget === 3 ? 'b15' : 'b3').click();
       d.getElementById(firstSnapshot.scene === 'desk' ? 'shome' : 'sdesk').click();
@@ -954,7 +955,7 @@ export default async function run(group = 'state') {
       d.getElementById('issue').click();
       await waitFor(() => !state().busy && !!d.querySelector('.notice.lane-banner'), '出票失败回到票面');
       const failedPayload = openingCalls.at(-1), failedCount = openingCalls.length;
-      check('lane/网络失败不自动重试且显示错误重试', failedCount === 3 && lane().phase === 'AT_FIELD_3' && !form.hidden && visible(d.querySelector('.notice.lane-banner')) && !!d.querySelector('.lane-banner .notice-title').textContent && visible(d.querySelector('.lane-banner .retry')) && d.activeElement === d.querySelector('.lane-banner .retry'));
+      check('lane/网络失败不自动重试且显示错误重试', failedCount === 3 && lane().phase === 'AT_FIELD_3' && !form.hidden && visible(d.querySelector('.notice.lane-banner')) && !!d.querySelector('.lane-banner .notice-title').textContent && visible(d.querySelector('.lane-banner .retry')) && d.activeElement === d.querySelector('.lane-banner .notice-title'));
       check('lane/失败保留旧票DOM与全部条件', state().ix.id === retained && state().card.id === retained && d.querySelectorAll('.card').length === 1 && !visible(d.querySelector('.card')) && lane().values.join('·') === '15·high·desk' && !d.getElementById('issue').disabled);
       failOpening = false;
       click('.notice.lane-banner .retry'); await settleTicket();
@@ -1048,7 +1049,8 @@ export default async function run(group = 'state') {
       check('lane/存储写入拒绝真实三格出票不阻塞', p.laneProbeCalls.length === 1 && !!p.eval('state.ix') && p.localStorage.getItem('whynot-lane') === null && !p.laneProbeErrors.length);
 
       const stage = d.querySelector('.stage');
-      check('lane/进站编排已停站或静息', ['stopped', 'resting'].includes(stage.dataset.phase));
+      for (let i = 0; i < 35 && ['departing', 'arriving'].includes(stage.dataset.phase); i++) await pause(100);
+      check('lane/进站编排已停站或入库', ['stopped', 'resting', 'garage'].includes(stage.dataset.phase), stage.dataset.phase);
       w.restScene();
       await pause(800);
       check('lane/静息后场景运行中动画为0', stage.dataset.phase === 'resting' && d.getAnimations().filter(animation => animation.playState === 'running' && animation.effect?.target?.closest?.('.stage')).length === 0);

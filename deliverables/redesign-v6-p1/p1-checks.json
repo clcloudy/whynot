@@ -1,0 +1,151 @@
+{
+  "date": "2026-11-22",
+  "stage": "V6-P1",
+  "checks": [
+    {
+      "name": "3 票高 = var(--ticket-h)",
+      "passed": true,
+      "detail": "{\"height\":454,\"ticketVar\":\"454px\",\"formThead\":false,\"blankAria\":\"true\",\"blankDisplay\":\"none\",\"chipsDisplay\":\"none\"}"
+    },
+    {
+      "name": "11 票头搬出表单",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "10 留白 aria-hidden 且编辑态隐藏",
+      "passed": true,
+      "detail": "{\"height\":454,\"ticketVar\":\"454px\",\"formThead\":false,\"blankAria\":\"true\",\"blankDisplay\":\"none\",\"chipsDisplay\":\"none\"}"
+    },
+    {
+      "name": "READY 出票按钮在固定槽",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "name": "1 缝：dispenser.top − ticket.bottom ≡ −2",
+      "passed": true,
+      "detail": "-2"
+    },
+    {
+      "name": "2 dock.top ≡ dispenser.top",
+      "passed": true,
+      "detail": "546.59/546.59"
+    },
+    {
+      "name": "3 出票后票高仍 = var(--ticket-h)",
+      "passed": true,
+      "detail": "454/454px"
+    },
+    {
+      "name": "4 scrollY 0 且机脚 ≤0.88 视口",
+      "passed": true,
+      "detail": "{\"scrollY\":0,\"bottom\":696.59,\"limit\":792}"
+    },
+    {
+      "name": "5 机身 484 且两侧 24px 无遮挡",
+      "passed": true,
+      "detail": "{\"width\":484,\"bottom\":696.59,\"leftClear\":true,\"rightClear\":true}"
+    },
+    {
+      "name": "7 留白高度恒定",
+      "passed": true,
+      "detail": "{\"samples\":24,\"blankHeights\":[320]}"
+    },
+    {
+      "name": "8 暗压与纸位移同步 <5%",
+      "passed": true,
+      "detail": "{\"samples\":24,\"maxProgressDiff\":0.0357}"
+    },
+    {
+      "name": "9 终态暗压 128px / 唇线 128px",
+      "passed": true,
+      "detail": "{\"shade\":128,\"lip\":128}"
+    },
+    {
+      "name": "12 票头号 = passCode",
+      "passed": true,
+      "detail": "{\"code\":\"TCQA\",\"expected\":\"TCQA\",\"cardCode\":\"THIS PASS · NOW-TCQA | 有效 | NOW-TCQA\"}"
+    },
+    {
+      "name": "13 出票后 clipPath none 且无 is-eating",
+      "passed": true,
+      "detail": "{\"dispenser\":\"none\",\"result\":\"none\",\"eating\":false}"
+    },
+    {
+      "name": "14 出票路径 reveal 0 且 scrollY 恒定",
+      "passed": true,
+      "detail": "{\"calls\":0,\"scrollValues\":[0]}"
+    },
+    {
+      "name": "16 继续读在视口内且不在卡内",
+      "passed": true,
+      "detail": "[868,886,18]"
+    },
+    {
+      "name": "17 继续读不改变 dispenser.scrollHeight",
+      "passed": true,
+      "detail": "{\"withHint\":514,\"withoutHint\":514}"
+    },
+    {
+      "name": "19 拉出路径不播 cardIn/ticketIn",
+      "passed": true,
+      "detail": "none"
+    },
+    {
+      "name": "1b 三个 scrollY 采样缝恒为 −2",
+      "passed": true,
+      "detail": "[{\"top\":0,\"seam\":-2},{\"top\":80,\"seam\":-2},{\"top\":160,\"seam\":-2}]"
+    },
+    {
+      "name": "18a 条件条上下 6px 命中且右侧不越界",
+      "passed": true,
+      "detail": "[{\"text\":\"10 分钟\",\"center\":true,\"vertical\":true,\"rightOutside\":true},{\"text\":\"还可以\",\"center\":true,\"vertical\":true,\"rightOutside\":true},{\"text\":\"跳过\",\"center\":true,\"vertical\":true,\"rightOutside\":true}]"
+    },
+    {
+      "name": "18b ISSUING 点 chip 不重开不出票",
+      "passed": true,
+      "detail": "{\"busy\":true,\"phase\":\"ISSUING\",\"formHidden\":true,\"open\":1,\"resultHidden\":false}"
+    },
+    {
+      "name": "9b 回改后暗压归零",
+      "passed": true,
+      "detail": "{\"code\":\"WN-0417\",\"eating\":false,\"eaten\":false,\"shade\":0,\"formHidden\":false,\"resultHidden\":true}"
+    },
+    {
+      "name": "13b 回改后票号 0417 且无 is-eating",
+      "passed": true,
+      "detail": "{\"code\":\"WN-0417\",\"eating\":false,\"eaten\":false,\"shade\":0,\"formHidden\":false,\"resultHidden\":true}"
+    },
+    {
+      "name": "6 320×568 纵账 496 且缝 442",
+      "passed": true,
+      "detail": "{\"masthead\":52,\"header\":40,\"fields\":[44,44,44],\"slot\":148,\"stub\":52,\"machine\":40,\"foot\":32,\"sum\":496,\"tellTop\":70,\"tellBottom\":442,\"seam\":-2,\"machineFooter\":480,\"yellow\":498.11}"
+    },
+    {
+      "name": "6b 320 机脚在黄线之后 ≤500",
+      "passed": true,
+      "detail": "{\"machineFooter\":480,\"yellow\":498.11}"
+    },
+    {
+      "name": "9c 320 终态暗压 95px",
+      "passed": true,
+      "detail": "{\"shade\":95.1875,\"blank\":238,\"chips\":94,\"machine\":480,\"scrollY\":0}"
+    },
+    {
+      "name": "4b 320 scrollY 0 且机脚 ≤0.88 视口",
+      "passed": true,
+      "detail": "{\"shade\":95.1875,\"blank\":238,\"chips\":94,\"machine\":480,\"scrollY\":0}"
+    },
+    {
+      "name": "19b reduced-motion 直切、无离站",
+      "passed": true,
+      "detail": "{\"phase\":\"stopped\",\"formHidden\":true,\"cardAnimation\":\"none\",\"pulling\":false,\"eating\":false,\"shade\":128,\"code\":\"YQZL\",\"chips\":3,\"stageAnimations\":0,\"after\":\"stopped\"}"
+    },
+    {
+      "name": "19c reduced 不播 cardIn/ticketIn 且终态暗压",
+      "passed": true,
+      "detail": "{\"animation\":\"none\",\"shade\":128}"
+    }
+  ]
+}

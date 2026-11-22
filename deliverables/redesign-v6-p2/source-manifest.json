@@ -1,0 +1,51 @@
+{
+  "date": "2026-11-22",
+  "stage": "V6-P2",
+  "files": [
+    { "path": "web/index.html", "sha256": "83ad7b7bb3d933ff945d15a48fc78226b6db92f9130b6e306afe75a398b890e7", "bytes": 13878 },
+    { "path": "web/style.css", "sha256": "40d404c30e73f54d49441348bf3faee7899bafbccb7f5d70a18a197b4263a030", "bytes": 65017 },
+    { "path": "web/app.js", "sha256": "a6140c66fa25d07496cd97b1e2dc6aee8df58e4430def217175f056f89ff9e7a", "bytes": 91786 },
+    { "path": "dev/acceptance-ui.mjs", "sha256": "f42a62278aad90e72253c49d75fcf40ecb5557d24c0fe78af27757c98a94057d", "bytes": 114756 }
+  ],
+  "budget": {
+    "target": 24576,
+    "before": { "raw": 166004, "gzip": 43299 },
+    "after": { "raw": 174126, "gzip": 44996 },
+    "p2Delta": { "raw": 8122, "gzip": 1697 },
+    "vsV5": { "raw": 24346, "gzip": 5066 },
+    "v6Plan": {
+      "rawDeltaCeiling": 9000,
+      "gzipDeltaCeiling": 2500,
+      "rawCeiling": 158780,
+      "gzipCeiling": 42700,
+      "rawOk": false,
+      "gzipOk": false,
+      "rawOver": 15346,
+      "gzipOver": 2296
+    },
+    "over": 20420,
+    "pass": false
+  },
+  "rows": {
+    "before": [
+      { "name": "index.html", "raw": 13818, "gzip": 4247 },
+      { "name": "style.css", "raw": 58991, "gzip": 12835 },
+      { "name": "app.js", "raw": 89750, "gzip": 23111 },
+      { "name": "manifest.webmanifest", "raw": 419, "gzip": 225 },
+      { "name": "icon.svg", "raw": 288, "gzip": 215 },
+      { "name": "icon-192.png", "raw": 634, "gzip": 657 },
+      { "name": "icon-512.png", "raw": 1594, "gzip": 1478 },
+      { "name": "apple-touch-icon.png", "raw": 510, "gzip": 531 }
+    ],
+    "after": [
+      { "name": "index.html", "raw": 13878, "gzip": 4257 },
+      { "name": "style.css", "raw": 65017, "gzip": 13897 },
+      { "name": "app.js", "raw": 91786, "gzip": 23736 },
+      { "name": "manifest.webmanifest", "raw": 419, "gzip": 225 },
+      { "name": "icon.svg", "raw": 288, "gzip": 215 },
+      { "name": "icon-192.png", "raw": 634, "gzip": 657 },
+      { "name": "icon-512.png", "raw": 1594, "gzip": 1478 },
+      { "name": "apple-touch-icon.png", "raw": 510, "gzip": 531 }
+    ]
+  }
+}
