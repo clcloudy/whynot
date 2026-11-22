@@ -101,17 +101,18 @@ function cardResult(value) {
 }
 const state = {
   sessionReady: false, busy: false, seq: 0, conditions: null, conditionsMatch: true,
-  feedbackPending: false, feedbackAttempts: {}, card: null, ix: null, completionHeight: 0, animateTicket: false, pulling: false, issueAt: 0,
+  feedbackPending: false, feedbackAttempts: {}, card: null, ix: null, completionHeight: 0, animateTicket: false,
 };
 const result = document.getElementById('result');
 const status = document.getElementById('status');
 const feedbackStatus = document.getElementById('feedback-status');
 const laneForm = document.getElementById('lane-form');
 const laneStatus = document.getElementById('lane-status');
-const formState = { phase: 'IDLE', step: 0, values: [null, null, null], touched: [false, false, false], epoch: 0, pressing: false, opened: null };
+const formState = { phase: 'IDLE', step: 0, values: [null, null, null], touched: [false, false, false], epoch: 0, pressing: false };
 const LAST_KEY = 'whynot-lane';
 const FIELD_NAMES = ['时间', '精力', '场景'];
 const fieldNodes = [...laneForm.querySelectorAll('.field')];
+const progressItems = [...document.querySelectorAll('.progress li')];
 const bandNum = document.getElementById('band-num');
 const bandTime = document.getElementById('band-time');
 const issueButton = document.getElementById('issue');
@@ -122,29 +123,13 @@ const replayButton = document.getElementById('replay-scene');
 const settingsToggle = document.getElementById('settings-toggle');
 const about = document.getElementById('about');
 const stage = document.querySelector('.stage');
-const ticketCol = document.querySelector('.ticket-col');
-let sceneArrivalTimer = null, sceneRestTimer = null, sceneDepartTimer = null, sceneFlashTimer = null, sceneSlotTimer = null;
-let sceneBeforeIssue = 'stopped', departureArmed = false, ticketSeenAt = 0, scenePendingArrive = false;
+let sceneArrivalTimer = null, sceneRestTimer = null, sceneFlashTimer = null, sceneSlotTimer = null;
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-function clearSceneTimers() {
-  clearTimeout(sceneArrivalTimer);
-  clearTimeout(sceneRestTimer);
-  clearTimeout(sceneDepartTimer);
-}
-function ticketInView() {
-  if (!paperTicket) return false;
-  const rect = paperTicket.getBoundingClientRect();
-  return rect.bottom > 0 && rect.top < innerHeight;
-}
 function arriveScene() {
   if (!stage) return;
-  if (stage.dataset.phase === 'departing') { scenePendingArrive = true; return; }
-  scenePendingArrive = false;
-  clearSceneTimers();
-  departureArmed = false;
+  clearTimeout(sceneArrivalTimer);
+  clearTimeout(sceneRestTimer);
   stage.classList.remove('is-flashing');
-  delete stage.dataset.parked;
-  stage.querySelector('.st-train')?.getAnimations?.().forEach(animation => animation.cancel());
   if (reducedMotion()) {
     stage.dataset.phase = 'stopped';
     return;
@@ -161,102 +146,14 @@ function arriveScene() {
 }
 function restScene() {
   if (!stage) return;
-  clearSceneTimers();
-  departureArmed = false;
+  clearTimeout(sceneArrivalTimer);
+  clearTimeout(sceneRestTimer);
   stage.dataset.phase = 'resting';
 }
-function departScene() {
-  if (!stage || reducedMotion()) return;
-  if (['departing', 'garage'].includes(stage.dataset.phase)) return;
-  clearSceneTimers();
-  departureArmed = false;
-  stage.dataset.phase = 'departing';
-  sceneDepartTimer = setTimeout(() => {
-    if (stage.dataset.phase === 'departing') {
-      stage.dataset.phase = 'garage';
-      stage.dataset.parked = '1';
-      if (scenePendingArrive) { scenePendingArrive = false; arriveScene(); }
-    }
-  }, 900);
-  sceneRestTimer = setTimeout(() => {
-    if (stage.dataset.phase === 'garage') stage.dataset.phase = 'resting';
-  }, 20000);
-}
-// 失败时列车从当前位置通过不停站。
-function passScene() {
-  if (!stage || reducedMotion()) return;
-  if (['departing', 'garage'].includes(stage.dataset.phase)) return;
-  const train = stage.querySelector('.st-train');
-  const current = train ? getComputedStyle(train).translate : null;
-  clearSceneTimers();
-  departureArmed = false;
-  stage.dataset.phase = 'departing';
-  if (train) {
-    train.getAnimations?.().forEach(animation => animation.cancel());
-    train.animate([{ translate: current && current !== 'none' ? current : '0px 0' }, { translate: '110% 0' }], { duration: 1000, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'both' });
-  }
-  sceneDepartTimer = setTimeout(() => {
-    if (stage.dataset.phase === 'departing') {
-      stage.dataset.phase = 'garage';
-      stage.dataset.parked = '1';
-      if (scenePendingArrive) { scenePendingArrive = false; arriveScene(); }
-    }
-  }, 1000);
-  sceneRestTimer = setTimeout(() => {
-    if (stage.dataset.phase === 'garage') stage.dataset.phase = 'resting';
-  }, 21000);
-}
-function failScene(source, startedAt) {
-  if (!stage || reducedMotion()) return;
-  if (source !== 'primary') {
-    if (stage.dataset.phase === 'arriving') stage.dataset.phase = 'stopped';
-    return;
-  }
-  if (startedAt && Date.now() - startedAt < 480 && stage.dataset.phase === 'arriving') {
-    clearSceneTimers();
-    stage.dataset.phase = sceneBeforeIssue === 'resting' ? 'resting' : 'stopped';
-    return;
-  }
-  if (stage.dataset.phase === 'arriving') passScene();
-  else if (stage.dataset.phase === 'stopped') departScene();
-}
-function armDepartureClock() {
-  if (!stage || reducedMotion()) return;
-  clearTimeout(sceneRestTimer);
-  departureArmed = true;
-  ticketSeenAt = Date.now();
-  sceneRestTimer = setTimeout(maybeAutoDepart, 15000);
-}
-function disarmDeparture() {
-  departureArmed = false;
-  clearTimeout(sceneRestTimer);
-}
-function maybeAutoDepart() {
-  if (!departureArmed || !ticketInView() || reducedMotion()) return;
-  if (ticketCol?.contains(document.activeElement)) return;
-  if (Date.now() - ticketSeenAt < 15000) return;
-  departScene();
-}
-function departOnGesture() {
-  if (!departureArmed || !ticketInView() || reducedMotion()) return;
-  departScene();
-}
-function noteTicketActivity() {
-  ticketSeenAt = Date.now();
-  if (!departureArmed) return;
-  clearTimeout(sceneRestTimer);
-  sceneRestTimer = setTimeout(maybeAutoDepart, 15000);
-}
-window.addEventListener('pointerdown', departOnGesture, { passive: true });
-window.addEventListener('keydown', departOnGesture, { passive: true });
-window.addEventListener('scroll', departOnGesture, { passive: true });
-ticketCol?.addEventListener('pointerdown', noteTicketActivity, { passive: true });
-ticketCol?.addEventListener('keydown', noteTicketActivity, { passive: true });
 // 出一张现在时列车进站与模型请求并行，票在进站基本落定后落下。
 let issueSceneGate = null;
 function armIssueScene() {
   if (!stage || reducedMotion()) return;
-  if (stage.dataset.phase !== 'departing') sceneBeforeIssue = stage.dataset.phase;
   arriveScene();
   issueSceneGate = new Promise(resolve => { setTimeout(resolve, 1500); });
 }
@@ -264,6 +161,10 @@ function takeSceneGate() {
   const gate = issueSceneGate;
   issueSceneGate = null;
   return gate || Promise.resolve();
+}
+// 出票失败时中止进站编排，月台直接回到停站态。
+function settleScene() {
+  if (stage?.dataset.phase === 'arriving') stage.dataset.phase = 'stopped';
 }
 function flashScene() {
   if (!stage || reducedMotion()) return;
@@ -276,10 +177,10 @@ function flashScene() {
 function flashSlot() {
   if (!stage || reducedMotion()) return;
   clearTimeout(sceneSlotTimer);
-  dock?.classList.remove('is-glowing');
+  stage.classList.remove('is-issuing');
   void stage.offsetWidth;
-  dock?.classList.add('is-glowing');
-  sceneSlotTimer = setTimeout(() => dock?.classList.remove('is-glowing'), 760);
+  stage.classList.add('is-issuing');
+  sceneSlotTimer = setTimeout(() => stage.classList.remove('is-issuing'), 760);
 }
 const stampGround = document.querySelector('.stamp-ground');
 const MARKS_KEY = 'whynot-marks';
@@ -364,131 +265,6 @@ function el(tag, className, text) {
 }
 function focus(node) { node?.focus({ preventScroll: true }); }
 function defer(fn) { setTimeout(fn, 0); }
-const paperTicket = document.querySelector('.tell');
-const dispenser = document.querySelector('.dispenser');
-const ticketCode = document.querySelector('.thead-code');
-const ticketContext = document.querySelector('.ticket-context');
-const continueHint = document.querySelector('.continue-hint');
-const machineSpace = document.querySelector('.machine-space');
-const machineEl = document.querySelector('.machine');
-const dock = document.querySelector('.dock');
-function setTicketCode(id) {
-  if (ticketCode && id) ticketCode.textContent = passCode(String(id));
-}
-function stampTicketCode() {
-  if (!state.card?.id) return;
-  setTicketCode(state.card.id);
-  if (!ticketCode) return;
-  ticketCode.classList.remove('is-stamped');
-  void ticketCode.offsetWidth;
-  ticketCode.classList.add('is-stamped');
-}
-function renderTicketContext(snapshot = state.conditions) {
-  if (!ticketContext || !snapshot) return;
-  ticketContext.replaceChildren();
-  conditionLabels(snapshot).forEach((label, index) => {
-    const button = el('button', 'context-key', label);
-    button.type = 'button';
-    button.dataset.station = index;
-    button.setAttribute('aria-label', `${label}，返回修改${FIELD_NAMES[index]}`);
-    button.addEventListener('click', () => returnToForm(index));
-    ticketContext.append(button);
-  });
-  const swap = el('button', 'ticket-swap', '换一张');
-  swap.type = 'button';
-  swap.setAttribute('aria-label', '换一张，保留条件重新出票');
-  swap.addEventListener('click', () => result.querySelector('[data-focus="swap"]')?.click());
-  ticketContext.append(swap);
-}
-function clearTicketContext() { ticketContext?.replaceChildren(); }
-function syncMachineSpace() {
-  if (!machineSpace || !machineEl) return;
-  const height = machineEl.offsetHeight;
-  const shown = result.hidden ? 0 : result.offsetHeight;
-  machineSpace.style.height = `${Math.max(0, shown > 0 ? height - shown : height - 2)}px`;
-}
-function syncHint() {
-  if (!continueHint) return;
-  const bottom = result.hidden || !state.card ? 0 : result.getBoundingClientRect().bottom;
-  continueHint.classList.toggle('is-on', !result.hidden && !!state.card && bottom - innerHeight > 80);
-  syncMachineSpace();
-}
-let largeTicketRO = null;
-function typeIsLarge() {
-  return parseFloat(getComputedStyle(document.documentElement).fontSize) > 24;
-}
-function syncLargeTicketHeight() {
-  if (document.documentElement.dataset.type !== 'large' || !paperTicket || laneForm.hidden) return;
-  const header = ['perf', 'thead', 'band'].reduce((sum, name) => sum + (paperTicket.querySelector(`.${name}`)?.offsetHeight || 0), 0);
-  const height = Math.ceil(header + laneForm.offsetHeight);
-  if (height > 0) ticketCol.style.setProperty('--ticket-h', `${height}px`);
-}
-function applyTypeLayout() {
-  const large = typeIsLarge();
-  const root = document.documentElement;
-  if (large) {
-    if (root.dataset.type !== 'large') {
-      root.dataset.type = 'large';
-      largeTicketRO?.disconnect();
-      largeTicketRO = new ResizeObserver(syncLargeTicketHeight);
-      largeTicketRO.observe(laneForm);
-    }
-    syncLargeTicketHeight();
-  } else if (root.dataset.type === 'large') {
-    delete root.dataset.type;
-    largeTicketRO?.disconnect();
-    largeTicketRO = null;
-    ticketCol.style.removeProperty('--ticket-h');
-    syncHint();
-  }
-}
-new MutationObserver(applyTypeLayout).observe(document.documentElement, { attributes: true, attributeFilter: ['style'] });
-window.addEventListener('resize', applyTypeLayout);
-function resetPaper() {
-  if (ticketCode) { ticketCode.textContent = 'WN-0417'; ticketCode.classList.remove('is-stamped'); }
-  paperTicket?.classList.remove('is-eating', 'is-eaten', 'is-pulling');
-  dispenser?.classList.remove('is-pulling');
-  ticketCol?.style.removeProperty('--pull-h');
-  result.removeAttribute('style');
-  state.pulling = false;
-  clearTicketContext();
-  syncHint();
-}
-async function pullPaper() {
-  if (!state.pulling) return;
-  state.pulling = false;
-  if (!paperTicket || !dispenser) return;
-  if (reducedMotion()) {
-    paperTicket.classList.add('is-eaten');
-    stampTicketCode();
-    return;
-  }
-  let stamped = false;
-  const codeTimer = setTimeout(() => { stamped = true; stampTicketCode(); }, 700);
-  ticketCol?.style.setProperty('--pull-h', `${Math.max(0, result.offsetHeight - 14)}px`);
-  paperTicket.classList.add('is-pulling', 'is-eating');
-  dispenser.classList.add('is-pulling');
-  await new Promise(resolve => {
-    let settled = false;
-    const finish = () => {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      result.removeEventListener('animationend', onEnd);
-      paperTicket.classList.remove('is-pulling', 'is-eating');
-      paperTicket.classList.add('is-eaten');
-      dispenser.classList.remove('is-pulling');
-      resolve();
-    };
-    const onEnd = event => { if (event.target === result) finish(); };
-    const timer = setTimeout(finish, 960);
-    result.addEventListener('animationend', onEnd);
-  });
-  clearTimeout(codeTimer);
-  if (!stamped) stampTicketCode();
-}
-window.addEventListener('scroll', syncHint, { passive: true });
-window.addEventListener('resize', syncHint);
 function reveal(node) {
   const top = node.getBoundingClientRect().top;
   if (top < 0 || top >= innerHeight) node.scrollIntoView({ block: 'start', behavior: 'instant' });
@@ -530,6 +306,12 @@ function renderForm() {
     body.inert = !active;
     body.setAttribute('aria-hidden', String(!active));
   });
+  progressItems.forEach((item, index) => {
+    const done = formState.values[index] !== null;
+    item.classList.toggle('is-on', !locked && formState.step === index);
+    item.classList.toggle('is-done', done);
+    item.querySelector('b').textContent = done ? (index === 0 ? `${formState.values[0]}′` : fieldText(index)) : '—';
+  });
   const budget = formState.values[0];
   bandNum.textContent = budget === null ? '—' : `+${budget}′`;
   bandTime.textContent = budget === null ? '' : endClock(Number(budget));
@@ -543,19 +325,13 @@ function focusField(index) {
   const input = field?.querySelector('input:checked') || field?.querySelector('input');
   if (input) focus(input);
 }
-function resetSlotScroll(index) {
-  const body = fieldNodes[index]?.querySelector('.f-body');
-  if (body) body.scrollTop = 0;
-}
 function activateField(index, moveFocus = true) {
   if (state.busy || laneForm.hidden || ['ISSUING', 'TICKET', 'PRESSING'].includes(formState.phase)) return;
   if (index < 0 || index > 2) return;
   formState.epoch++;
   formState.step = index;
-  formState.opened = formState.values[index];
   setPhase(`AT_FIELD_${index + 1}`);
   renderForm();
-  resetSlotScroll(index);
   if (moveFocus) {
     defer(() => focusField(index));
     reveal(fieldNodes[index]);
@@ -579,10 +355,8 @@ function fillField(input) {
   syncRadios();
   const next = formState.values.findIndex(value => value === null);
   formState.step = next === -1 ? 3 : next;
-  formState.opened = next === -1 ? null : formState.values[next];
   setPhase(next === -1 ? 'READY' : `AT_FIELD_${next + 1}`);
   renderForm();
-  if (next !== -1) resetSlotScroll(next);
   announcePick(index);
   defer(() => {
     if (next === -1) focus(issueButton);
@@ -594,7 +368,6 @@ function rememberConditions(snapshot) {
 }
 function completeTicket(snapshot) {
   const current = conditions();
-  const fresh = !laneForm.hidden;
   formState.values = [String(current.budget), current.energy, current.scene || ''];
   formState.touched.fill(true);
   formState.step = 3;
@@ -603,34 +376,26 @@ function completeTicket(snapshot) {
   laneForm.hidden = true;
   result.hidden = false;
   rememberConditions(snapshot);
-  renderTicketContext(snapshot);
-  setTicketCode(state.card?.id);
-  if (fresh) laneStatus.textContent = '票出来了';
   renderForm();
-  syncHint();
-  armDepartureClock();
 }
-function failTicket(source = 'primary', startedAt = 0) {
-  failScene(source, startedAt);
-  state.issueAt = 0;
-  resetPaper();
+function failTicket() {
+  settleScene();
   formState.step = 2;
   formState.pressing = false;
   state.animateTicket = false;
   issueButton.classList.remove('is-pressing');
+  stage?.classList.remove('is-issuing');
   laneForm.hidden = false;
   result.hidden = false;
   setPhase('AT_FIELD_3');
   renderForm();
   const banner = result.querySelector('.notice');
   banner?.classList.add('lane-banner');
-  const title = banner?.querySelector('.notice-title');
-  if (title) {
-    if (!title.textContent.includes('条件还在')) title.textContent += ' 条件还在。';
-    title.tabIndex = -1;
-    defer(() => focus(title));
-  } else defer(() => focusField(2));
-  syncHint();
+  defer(() => {
+    const retry = result.querySelector('.lane-banner .retry');
+    if (retry) focus(retry);
+    else focusField(2);
+  });
 }
 function resetForm(announce = true) {
   if (state.busy || formState.pressing) return;
@@ -640,8 +405,6 @@ function resetForm(announce = true) {
   formState.step = 0;
   state.animateTicket = false;
   issueButton.classList.remove('is-pressing');
-  disarmDeparture();
-  resetPaper();
   laneForm.hidden = false;
   result.hidden = true;
   status.textContent = '';
@@ -672,8 +435,6 @@ function useLastConditions() {
   formState.touched = [true, true, true];
   formState.step = 3;
   syncRadios();
-  disarmDeparture();
-  resetPaper();
   laneForm.hidden = false;
   result.hidden = true;
   setPhase('READY');
@@ -687,21 +448,6 @@ function openField(index) {
 }
 function initForm() {
   laneForm.addEventListener('submit', event => event.preventDefault());
-  laneForm.addEventListener('keydown', event => {
-    if (event.key !== 'Escape' || state.busy || formState.pressing) return;
-    if (!['AT_FIELD_1', 'AT_FIELD_2', 'AT_FIELD_3'].includes(formState.phase)) return;
-    event.preventDefault();
-    const index = formState.step;
-    formState.values[index] = formState.opened;
-    formState.touched[index] = formState.opened !== null;
-    syncRadios();
-    const next = formState.values.findIndex(value => value === null);
-    formState.step = next === -1 ? 3 : index;
-    setPhase(next === -1 ? 'READY' : `AT_FIELD_${index + 1}`);
-    renderForm();
-    if (next === -1) focus(issueButton);
-    else focusField(index);
-  });
   for (const input of laneForm.querySelectorAll('input[type="radio"]')) {
     input.addEventListener('change', () => fillField(input));
     input.addEventListener('keydown', event => {
@@ -722,7 +468,6 @@ function initForm() {
     if (issueButton.disabled || state.busy || formState.pressing) return;
     if (formState.values.some(value => value === null)) return;
     const snapshot = snapshotFromForm();
-    state.issueAt = Date.now();
     const finish = () => {
       formState.pressing = false;
       issueButton.classList.remove('is-pressing');
@@ -763,8 +508,6 @@ function returnToForm(index) {
   if (state.busy || formState.pressing) return;
   formState.epoch++;
   formState.step = index;
-  disarmDeparture();
-  resetPaper();
   laneForm.hidden = false;
   result.hidden = true;
   clearShare();
@@ -781,6 +524,20 @@ function routeBand() {
   band.setAttribute('aria-hidden', 'true');
   band.innerHTML = `<span class="rb-from">现在</span><span class="rail" aria-hidden="true"></span><span class="rb-to">现在 <b>+${budget ?? 0}′</b><span class="rb-time">${budget ? endClock(budget) : ''}</span></span>`;
   return band;
+}
+function ticketContext() {
+  const context = el('div', 'ticket-context');
+  context.setAttribute('role', 'group');
+  context.setAttribute('aria-label', '本次条件，点选可返回修改');
+  conditionLabels(state.conditions).forEach((label, index) => {
+    const button = el('button', 'context-key', label);
+    button.type = 'button';
+    button.dataset.station = index;
+    button.setAttribute('aria-label', `${label}，返回修改${FIELD_NAMES[index]}`);
+    button.addEventListener('click', () => returnToForm(index));
+    context.append(button);
+  });
+  return context;
 }
 function renderLoading(text = '正在找建议') {
   const card = el('article', 'skeleton');
@@ -986,7 +743,7 @@ function buildCard() {
   }
   const perf = el('div', 'perf');
   perf.setAttribute('aria-hidden', 'true');
-  article.append(perf, routeBand(), head, body, sep, stub);
+  article.append(perf, routeBand(), ticketContext(), head, body, sep, stub);
   if (card.completed) article.append(completedRow());
   else {
     const actions = el('div', 'card-actions');
@@ -1009,7 +766,7 @@ function renderCard() {
   else if (old) state.completionHeight = old.querySelector('.card-actions, .done-row').getBoundingClientRect().height;
   const article = ticket ? buildCard() : buildInteractionCard();
   if (!old && state.animateTicket) {
-    article.classList.add('card-pull');
+    article.classList.add('ticket-in');
     state.animateTicket = false;
   } else if (old) {
     state.animateTicket = false;
@@ -1031,9 +788,7 @@ function renderCard() {
       }
     }
   } else result.append(article);
-  if (formState.phase === 'TICKET' && state.card?.id) setTicketCode(state.card.id);
   syncConditions();
-  syncHint();
   const log = result.querySelector('.turn-log');
   if (log) log.scrollTop = log.scrollHeight;
   if (key) {
@@ -1053,10 +808,10 @@ function setBusy(busy, busyText = '正在找建议') {
   if (busy) {
     formState.epoch++;
     setPhase('ISSUING');
+    laneForm.hidden = true;
     result.hidden = false;
   }
   renderForm();
-  syncHint();
 }
 function exitCard() {
   const old = result.querySelector('.card');
@@ -1100,25 +855,22 @@ async function ask(snapshot = conditions(), source = 'primary') {
     state.feedbackPending = false;
     state.feedbackAttempts = {};
     result.replaceChildren();
-    state.pulling = !!state.animateTicket;
-    renderCard();
-    await pullPaper();
     setBusy(false);
-    syncConditions();
     completeTicket(snapshot);
-    state.issueAt = 0;
+    renderCard();
     status.textContent = '';
     if (document.activeElement === result && source === 'primary') focus(result.querySelector('h2'));
     else {
       if (document.activeElement === result) focus(result.querySelector('[data-focus="swap"]'));
       status.textContent = `新的建议：${card.title}，约 ${card.minutes} 分钟`;
     }
+    if (result.contains(document.activeElement)) reveal(result.querySelector('.card'));
   } catch (error) {
     setBusy(false);
     status.textContent = '';
     result.replaceChildren(renderNotice(error, snapshot));
     if (state.card) renderCard();
-    failTicket(source, state.issueAt);
+    failTicket();
   } finally {
     clearTimeout(timer);
     setBusy(false);
@@ -1240,20 +992,17 @@ async function startInteraction(snapshot = conditions(), opts = {}) {
     state.conditionsMatch = sameConditions(data.card, snapshot);
     state.feedbackPending = false;
     state.feedbackAttempts = {};
-    result.replaceChildren();
-    state.pulling = !!state.animateTicket;
-    renderCard();
-    await pullPaper();
     setBusy(false);
-    syncConditions();
+    result.replaceChildren();
     completeTicket(snapshot);
-    state.issueAt = 0;
+    renderCard();
     status.textContent = '';
     if (document.activeElement === result && source === 'primary') focus(result.querySelector('h2'));
     else {
       if (document.activeElement === result) focus(result.querySelector('[data-focus="swap"]'));
       status.textContent = `新的互动：${data.card.title}，约 ${data.card.minutes} 分钟`;
     }
+    if (result.contains(document.activeElement)) reveal(result.querySelector('.card'));
   } catch (error) {
     setBusy(false);
     status.textContent = '';
@@ -1261,14 +1010,9 @@ async function startInteraction(snapshot = conditions(), opts = {}) {
     if (!NO_RETRY.includes(error.code)) {
       // Retrying an opening reuses the same request UUID and payload.
       const fresh = error.code === 'REQUEST_CONFLICT' || (error.code === 'NOT_FOUND' && replaces);
-      const retry = () => {
-        state.issueAt = Date.now();
-        arriveScene();
-        return startInteraction(snapshot, fresh
-          ? { replaces: error.code === 'REQUEST_CONFLICT' ? replaces : null, source }
-          : { replaces, requestId, source });
-      };
-      noticeOpts.retry = retry;
+      noticeOpts.retry = fresh
+        ? () => startInteraction(snapshot, { replaces: error.code === 'REQUEST_CONFLICT' ? replaces : null, source })
+        : () => startInteraction(snapshot, { replaces, requestId, source });
       if (fresh) noticeOpts.label = '重新开始';
     }
     if (error.code === 'STORAGE_UNAVAILABLE') {
@@ -1282,7 +1026,7 @@ async function startInteraction(snapshot = conditions(), opts = {}) {
     }
     result.replaceChildren(renderNotice(error, snapshot, noticeOpts));
     if (state.card) renderCard();
-    failTicket(source, state.issueAt);
+    failTicket();
   } finally {
     clearTimeout(timer);
     setBusy(false);
@@ -1502,7 +1246,7 @@ function buildInteractionCard() {
   head.append(el('span', 'ticket-code', 'WHYNOT · 此刻线 · 站台 03'), el('span', 'ticket-valid', `WN-${passCode(String(ix.id || ''))}`));
   const perf = el('div', 'perf');
   perf.setAttribute('aria-hidden', 'true');
-  article.append(perf, routeBand(), head, meta, title, el('hr', 'card-sep'), first, el('p', 'detail', card.detail));
+  article.append(perf, routeBand(), ticketContext(), head, meta, title, el('hr', 'card-sep'), first, el('p', 'detail', card.detail));
   if (ix.messages.length) article.append(turnLog(ix));
   if (ix.candidate) article.append(candidateBlock(ix));
   const sep = el('div', 'ticket-sep');
@@ -1895,29 +1639,14 @@ async function removeMemory(item) {
   }
 }
 const themeKey = 'whynot-theme';
-const prefersDark = matchMedia('(prefers-color-scheme: dark)');
-function effectiveThemeDark() {
-  const theme = document.documentElement.dataset.theme;
-  return theme === 'dark' || (theme !== 'light' && prefersDark.matches);
-}
-function applyAtmosphere(forced) {
-  const hour = new Date().getHours();
-  const mode = ['dawn', 'dusk', 'night'].includes(forced)
-    ? forced
-    : effectiveThemeDark() ? 'night' : (hour >= 17 && hour < 20 ? 'dusk' : 'dawn');
-  document.documentElement.dataset.atmos = mode;
-}
-window.__setAtmos = applyAtmosphere;
-prefersDark.addEventListener?.('change', () => applyAtmosphere());
 function applyTheme(theme) {
   if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
   else delete document.documentElement.dataset.theme;
   document.querySelectorAll('input[name="theme"]').forEach(input => { input.checked = input.value === theme; });
   document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
     const dark = theme === 'dark' || (theme === 'system' && meta.media.includes('dark'));
-    meta.content = dark ? '#281f24' : '#3c302c';
+    meta.content = dark ? '#0d1526' : '#cfe0f2';
   });
-  applyAtmosphere();
 }
 about.addEventListener('change', event => {
   if (event.target.name !== 'theme') return;
@@ -2047,11 +1776,9 @@ for (const event of ['offline', 'online']) window.addEventListener(event, () => 
     settingsToggle.setAttribute('aria-label', '设置，AI 模型、主题设置与记忆管理');
   }
   applyTheme(document.documentElement.dataset.theme || 'system');
-  setInterval(() => applyAtmosphere(), 600000);
   loadGroundMarks();
   renderGroundMarks(false);
   initForm();
-  applyTypeLayout();
   setTimeout(arriveScene, 50);
   ensureSession().catch(() => {});
 })();
