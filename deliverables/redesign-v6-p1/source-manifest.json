@@ -1,0 +1,143 @@
+{
+  "date": "2026-11-22",
+  "stage": "V6-P1",
+  "files": [
+    {
+      "path": "web/index.html",
+      "sha256": "0c51b9812bf1d966235e5b620db215d9640fbd8bac6dce026433f8675b7ad445",
+      "bytes": 13818
+    },
+    {
+      "path": "web/style.css",
+      "sha256": "e33266fa13b00b5bab83943cdfe785871405627148f2edd3e00eb558a85de0f7",
+      "bytes": 58991
+    },
+    {
+      "path": "web/app.js",
+      "sha256": "fcc027ebe1f7af0152d92b0d2733e822c9f417b05baa4879234c4a2f596fda39",
+      "bytes": 89750
+    },
+    {
+      "path": "dev/acceptance-ui.mjs",
+      "sha256": "4dca92d5b8610d33b54dd7be911dc579c0c01248487e0866279abd262df26adb",
+      "bytes": 114729
+    }
+  ],
+  "budget": {
+    "target": 24576,
+    "before": {
+      "raw": 154568,
+      "gzip": 41054
+    },
+    "after": {
+      "raw": 166004,
+      "gzip": 43299
+    },
+    "p1Delta": {
+      "raw": 11436,
+      "gzip": 2245
+    },
+    "vsV5": {
+      "raw": 16224,
+      "gzip": 3369
+    },
+    "v6Plan": {
+      "rawDeltaCeiling": 9000,
+      "gzipDeltaCeiling": 2500,
+      "rawCeiling": 158780,
+      "gzipCeiling": 42700,
+      "rawOk": false,
+      "gzipOk": false,
+      "rawOver": 7224,
+      "gzipOver": 599
+    },
+    "over": 18723,
+    "pass": false
+  },
+  "rows": {
+    "before": [
+      {
+        "name": "index.html",
+        "raw": 13514,
+        "gzip": 4183
+      },
+      {
+        "name": "style.css",
+        "raw": 53911,
+        "gzip": 11908
+      },
+      {
+        "name": "app.js",
+        "raw": 83698,
+        "gzip": 21857
+      },
+      {
+        "name": "manifest.webmanifest",
+        "raw": 419,
+        "gzip": 225
+      },
+      {
+        "name": "icon.svg",
+        "raw": 288,
+        "gzip": 215
+      },
+      {
+        "name": "icon-192.png",
+        "raw": 634,
+        "gzip": 657
+      },
+      {
+        "name": "icon-512.png",
+        "raw": 1594,
+        "gzip": 1478
+      },
+      {
+        "name": "apple-touch-icon.png",
+        "raw": 510,
+        "gzip": 531
+      }
+    ],
+    "after": [
+      {
+        "name": "index.html",
+        "raw": 13818,
+        "gzip": 4247
+      },
+      {
+        "name": "style.css",
+        "raw": 58991,
+        "gzip": 12835
+      },
+      {
+        "name": "app.js",
+        "raw": 89750,
+        "gzip": 23111
+      },
+      {
+        "name": "manifest.webmanifest",
+        "raw": 419,
+        "gzip": 225
+      },
+      {
+        "name": "icon.svg",
+        "raw": 288,
+        "gzip": 215
+      },
+      {
+        "name": "icon-192.png",
+        "raw": 634,
+        "gzip": 657
+      },
+      {
+        "name": "icon-512.png",
+        "raw": 1594,
+        "gzip": 1478
+      },
+      {
+        "name": "apple-touch-icon.png",
+        "raw": 510,
+        "gzip": 531
+      }
+    ]
+  }
+}

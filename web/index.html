@@ -39,7 +39,6 @@
       <div class="st-doorlight"></div>
       <div class="st-sweep"></div>
       <div class="st-yellow"></div>
-      <div class="st-machine"><i></i></div>
       <div class="st-pillar a"></div><div class="st-pillar b"></div>
       <div class="st-dust"></div>
     </div>
@@ -61,46 +60,21 @@
   </header>
   <main class="page">
     <div class="board" id="board">
-      <div class="board-copy">
-        <h1 class="sr-only">填一张票，三步出门</h1>
-
-        <ol class="progress" aria-label="填写进度">
-          <li data-field="0"><i>01</i><span>时间</span><b>—</b></li>
-          <li data-field="1"><i>02</i><span>精力</span><b>—</b></li>
-          <li data-field="2"><i>03</i><span>场景</span><b>—</b></li>
-        </ol>
-
-        <div class="board-actions">
-          <button class="ghost" id="last-conditions" type="button">用上次的条件</button>
-          <button class="ghost" id="reset-form" type="button">重填</button>
-          <button class="ghost" id="replay-scene" type="button">重播进站</button>
-        </div>
-
-        <details class="board-more">
-          <summary>说明</summary>
-          <p class="board-lead">一次只问一件事。选完，答案就印在票上——上一格收成一行，下一格才展开。</p>
-          <div class="guide" id="guide">
-            <p>一次只问一件事</p>
-            <p>答完一格，收成一行</p>
-            <p>三格齐了，出一张现在</p>
-          </div>
-          <p class="board-note">月台铺满整个视口，票是页面上唯一的实体。黄线永远在票的下方——那是你站在站台边的证据。</p>
-        </details>
-      </div>
+      <h1 class="sr-only">填一张票，三步出门</h1>
 
       <div class="ticket-col">
-        <section id="result" tabindex="-1" aria-label="建议结果" aria-busy="false" hidden></section>
-
-        <form id="lane-form" class="sheet" aria-label="填一张此刻的车票">
+        <div class="tell sheet">
           <div class="perf" aria-hidden="true"></div>
-          <div class="thead"><span>WHYNOT · 此刻线 · 站台 03</span><b><span class="punch" aria-hidden="true"></span>WN-0417</b></div>
+          <div class="thead" aria-hidden="true"><span>WHYNOT · 此刻线 · 站台 03</span><b><span class="punch" aria-hidden="true"></span><span class="thead-code">WN-0417</span></b></div>
           <div class="band">
             <span class="rb-from">现在</span>
             <span class="rail" aria-hidden="true"></span>
             <span class="rb-to">现在 <b id="band-num">—</b><span class="rb-time" id="band-time"></span></span>
           </div>
+          <p id="lane-desc" class="sr-only">此刻线 · 站台 03。一张单程票：你挑一个时间跨度，票就开到你选的那一刻。三格填完就能出票。</p>
 
-          <div class="fields">
+          <form id="lane-form" aria-label="填一张此刻的车票" aria-describedby="lane-desc">
+            <div class="fields">
             <div class="field is-active" data-step="0">
               <div class="f-line">
                 <span class="f-no">01</span><span class="f-name">时间</span>
@@ -109,7 +83,7 @@
               </div>
               <div class="f-body">
                 <div class="f-inner">
-                  <p class="f-q" id="q-0">你有多少时间？</p>
+                  <p class="f-q" id="q-0"><span class="f-q-name">时间</span>你有多少时间？</p>
                   <div class="opts" role="radiogroup" aria-labelledby="q-0">
                     <input type="radio" name="budget" id="b3" value="3"><label for="b3">3 分钟</label>
                     <input type="radio" name="budget" id="b5" value="5"><label for="b5">5 分钟</label>
@@ -128,7 +102,7 @@
               </div>
               <div class="f-body">
                 <div class="f-inner">
-                  <p class="f-q" id="q-1">现在的精力如何？</p>
+                  <p class="f-q" id="q-1"><span class="f-q-name">精力</span>现在的精力如何？</p>
                   <div class="opts" role="radiogroup" aria-labelledby="q-1">
                     <input type="radio" name="energy" id="elow" value="low"><label for="elow">有点累</label>
                     <input type="radio" name="energy" id="esteady" value="steady"><label for="esteady">还可以</label>
@@ -146,7 +120,7 @@
               </div>
               <div class="f-body">
                 <div class="f-inner">
-                  <p class="f-q" id="q-2">你在哪儿？</p>
+                  <p class="f-q" id="q-2"><span class="f-q-name">场景</span>你在哪儿？</p>
                   <div class="opts opts-5" role="radiogroup" aria-labelledby="q-2">
                     <input type="radio" name="scene" id="snone" value=""><label for="snone">跳过</label>
                     <input type="radio" name="scene" id="swaiting" value="waiting"><label for="swaiting">等饭</label>
@@ -161,11 +135,32 @@
 
           <div class="micro" aria-hidden="true">WHYNOT · THIS PASS · 0417 · NOT TRANSFERABLE · 03 · WHYNOT · THIS PASS · 0417 · NOT TRANSFERABLE · 03 · WHYNOT · THIS PASS · 0417</div>
           <div class="tear" aria-hidden="true"><span class="notch"></span><span class="notch r"></span></div>
-          <div class="sheet-foot">
-            <button class="issue" id="issue" type="button" disabled>出一张现在</button>
-            <small id="issue-hint">三步填完就能出票</small>
+          <div class="sheet-stub">
+            <span class="sheet-bar" aria-hidden="true"></span>
+            <span class="sheet-void" aria-hidden="true">WHYNOT · 此刻作废</span>
+            <span class="stub-spacer"></span>
+            <button class="stub-link" id="last-conditions" type="button" aria-label="用上次的条件">用上次</button>
+            <button class="stub-link" id="reset-form" type="button">重填</button>
           </div>
         </form>
+
+        <div class="ticket-context" role="group" aria-label="本次条件，点选可返回修改"></div>
+        <div class="tell-blank" aria-hidden="true"></div>
+        </div>
+
+        <div class="seam-anchor">
+          <div class="dock">
+            <div class="machine" aria-hidden="true"><i class="machine-side l"></i><i class="machine-side r"></i><i class="machine-mouth"></i><i class="machine-foot"></i><i class="machine-plate">WHYNOT · TICKETING · PLATFORM 03</i></div>
+            <button class="issue" id="issue" type="button" disabled>出一张现在</button>
+            <small id="issue-hint" class="issue-hint">三步填完就能出票</small>
+          </div>
+        </div>
+
+        <div class="dispenser">
+          <section id="result" tabindex="-1" aria-label="建议结果" aria-busy="false" hidden></section>
+          <div class="continue-hint" aria-hidden="true"><span>↓ 继续读</span></div>
+        </div>
+        <div class="machine-space" aria-hidden="true"></div>
 
         <div id="lane-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
         <div id="status" class="sr-only" role="status" aria-atomic="true"></div>
@@ -181,7 +176,20 @@
 
     <footer class="foot">
       <span>随时可以停下</span>
-      <button type="button" class="settings" id="settings-toggle" aria-expanded="false" aria-controls="about" aria-label="关于与数据，主题设置与记忆管理">关于与数据</button>
+      <div class="foot-actions">
+        <details class="board-more">
+          <summary>说明</summary>
+          <p class="board-lead">一次只问一件事。选完，答案就印在票上——上一格收成一行，下一格才展开。</p>
+          <div class="guide" id="guide">
+            <p>一次只问一件事</p>
+            <p>答完一格，收成一行</p>
+            <p>三格齐了，出一张现在</p>
+          </div>
+          <p class="board-note">月台铺满整个视口，票是页面上唯一的实体。黄线永远在票的下方——那是你站在站台边的证据。</p>
+        </details>
+        <button type="button" class="foot-link" id="replay-scene">重播进站</button>
+        <button type="button" class="settings" id="settings-toggle" aria-expanded="false" aria-controls="about" aria-label="关于与数据，主题设置与记忆管理">关于与数据</button>
+      </div>
     </footer>
 
     <section class="about" id="about" aria-labelledby="about-title" hidden>
