@@ -3,55 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>WhyNot · 此刻</title>
-  <meta name="description" content="填一张票，三步出门。WhyNot 给你一件现在就能开始的小事。">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#cfe0f2">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0d1526">
+  <title>海风月台 · WhyNot 此刻线</title>
+  <meta name="description" content="在海风月台选好时间、精力和场景。WhyNot 给你一件现在就能开始的小事。">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#3c302c">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#281f24">
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
-  <script>try{let d=document.documentElement.dataset,t=localStorage.getItem('whynot-theme');if(t==='light'||t==='dark'){d.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.content=t==='dark'?'#0d1526':'#cfe0f2')}}catch{}</script>
+  <script>try{let d=document.documentElement.dataset,t=localStorage.getItem('whynot-theme');if(t==='light'||t==='dark'){d.theme=t;document.querySelectorAll('meta[name="theme-color"]').forEach(m=>m.content=t==='dark'?'#281f24':'#3c302c')}}catch{}</script>
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <div class="stage" data-phase="idle" aria-hidden="true">
-    <div class="st-world">
-      <div class="st-sky"></div>
-      <div class="st-city"></div>
-      <div class="st-shed">
-        <i class="st-brace a"></i><i class="st-brace b"></i><i class="st-brace c"></i>
-        <i class="st-glass"></i>
-      </div>
-      <div class="st-catenary"></div>
-      <div class="st-signal"></div>
-      <div class="st-track"></div>
-      <div class="st-train">
-        <i class="st-headlight"></i>
-        <i class="st-win w1"></i><i class="st-win w2"></i><i class="st-win w3"></i><i class="st-win w4"></i>
-        <i class="st-door"><i></i></i>
-      </div>
-      <i class="st-speed a"></i><i class="st-speed b"></i><i class="st-speed c"></i>
-      <div class="st-cone"></div>
-      <div class="st-reflect"></div>
-      <div class="st-platform"></div>
-      <div class="stamp-ground"></div>
-      <div class="st-doorlight"></div>
-      <div class="st-sweep"></div>
-      <div class="st-yellow"></div>
-      <div class="st-pillar a"></div><div class="st-pillar b"></div>
-      <div class="st-dust"></div>
-    </div>
-    <div class="st-veil"></div>
-  </div>
-
   <header class="masthead">
     <div class="masthead-left">
-      <svg class="mark" viewBox="0 0 20 20" aria-hidden="true">
-        <path d="M12.5 3 H3 V17 H17 V8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-        <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
-      </svg>
+      <span class="railmark" aria-hidden="true"><i></i><i></i><i></i></span>
       <span class="brand-name">WhyNot</span>
+      <span class="line-name">此刻线</span>
     </div>
     <div class="masthead-right">
       <span class="masthead-date" id="masthead-date"></span>
@@ -60,7 +28,20 @@
   </header>
   <main class="page">
     <div class="board" id="board">
-      <h1 class="sr-only">填一张票，三步出门</h1>
+      <div class="stage" data-phase="idle">
+        <div class="coastal-scene" aria-hidden="true">
+          <img class="coastal-landscape" src="/coastal/coast.webp" width="1672" height="941" alt="" fetchpriority="high">
+          <img class="st-train" src="/coastal/express.webp" width="2162" height="358" alt="">
+        </div>
+        <div class="stamp-ground" aria-hidden="true"></div>
+        <div class="station-sign">
+          <span class="station-number" aria-hidden="true">03</span>
+          <div>
+            <h1>海风月台</h1>
+            <span class="station-branch">海岸支线</span>
+          </div>
+        </div>
+      </div>
 
       <div class="ticket-col">
         <div class="tell sheet">
@@ -185,7 +166,6 @@
             <p>答完一格，收成一行</p>
             <p>三格齐了，出一张现在</p>
           </div>
-          <p class="board-note">月台铺满整个视口，票是页面上唯一的实体。黄线永远在票的下方——那是你站在站台边的证据。</p>
         </details>
         <button type="button" class="foot-link" id="replay-scene">重播进站</button>
         <button type="button" class="settings" id="settings-toggle" aria-expanded="false" aria-controls="about" aria-label="关于与数据，主题设置与记忆管理">关于与数据</button>

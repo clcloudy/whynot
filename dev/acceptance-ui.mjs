@@ -255,7 +255,7 @@ export default async function run(group = 'state') {
       check(`${width}px四键一行且均≥44`, sizes.every(r => r.width >= 43.99 && r.height >= 43.99 && r.top === sizes[0].top), JSON.stringify(sizes.map(r => [r.width, r.height])));
       check(`${width}px四键等宽`, Math.max(...sizes.map(r => r.width)) - Math.min(...sizes.map(r => r.width)) < 1);
       if (width === 390) check('390px卡宽350', card.width === 350);
-      if (width === 768) check('768px单列且票宽340', w.getComputedStyle(d.querySelector('.board')).gridTemplateColumns.split(' ').length === 1 && Math.round(d.querySelector('.ticket-col').getBoundingClientRect().width) === 340 && d.querySelector('.page').getBoundingClientRect().width === 768);
+      if (width === 768) check('768px单列且票宽340', w.getComputedStyle(d.querySelector('.board')).gridTemplateColumns.split(' ').length === 1 && Math.round(d.querySelector('.ticket-col').getBoundingClientRect().width) === 340);
     }
     frame.style.width = '320px'; frame.style.height = '568px';
     d.documentElement.style.fontSize = '32px';
@@ -285,7 +285,7 @@ export default async function run(group = 'state') {
     w.localStorage.setItem('whynot-theme', 'dark');
     let p = await load(beforeApp);
     check('说明默认折叠且三行引导在外部脚本前存在', [...p.document.querySelectorAll('.guide p')].map(n => n.textContent).join('/') === '一次只问一件事/答完一格，收成一行/三格齐了，出一张现在' && !p.document.querySelector('details.board-more').open && p.document.querySelector('details.board-more summary').textContent === '说明');
-    check('首帧显式深色与页外文字同步', p.document.documentElement.dataset.theme === 'dark' && p.getComputedStyle(p.document.querySelector('.guide p')).color === 'rgba(246, 242, 232, 0.66)' && !p.document.querySelector('script[src="/app.js"]') && typeof p.ask !== 'function');
+    check('首帧显式深色与页外文字同步', p.document.documentElement.dataset.theme === 'dark' && p.getComputedStyle(p.document.querySelector('.guide p')).color === 'rgb(198, 210, 195)' && !p.document.querySelector('script[src="/app.js"]') && typeof p.ask !== 'function');
     p = await load(html); await p.ensureSession();
     const pFetch = p.fetch.bind(p);
     p.fetch = (url, init) => String(url).endsWith('/api/recommendations') ? Promise.reject(new TypeError('test offline')) : pFetch(url, init);
@@ -299,7 +299,7 @@ export default async function run(group = 'state') {
     await pending;
     check('首次成功出票且说明仍折叠', !p.document.querySelector('details.board-more').open && p.document.getElementById('lane-form').hidden && p.document.querySelectorAll('.ticket-context > button.context-key').length === 3);
     p = await load(beforeApp);
-    check('回访外部脚本前说明仍折叠且主题不闪回', !p.document.querySelector('details.board-more').open && p.getComputedStyle(p.document.body).backgroundColor === 'rgb(16, 24, 39)');
+    check('回访外部脚本前说明仍折叠且主题不闪回', !p.document.querySelector('details.board-more').open && p.getComputedStyle(p.document.body).backgroundColor === 'rgb(40, 31, 36)');
     p = await load(html); await p.ensureSession();
     p.Storage.prototype.setItem = () => { throw new p.DOMException('test', 'QuotaExceededError'); };
     await p.ask();
@@ -648,6 +648,11 @@ export default async function run(group = 'state') {
   if (group === 'b4') {
     const root = d.documentElement, key = 'whynot-theme';
     const stored = w.localStorage.getItem(key);
+    const scene = d.querySelector('.coastal-scene');
+    check('默认首页显示海风月台且海岸及列车素材均可加载', d.querySelector('h1').textContent === '海风月台'
+      && scene.querySelectorAll('img').length === 2
+      && [...scene.querySelectorAll('img')].every(image => image.complete && image.naturalWidth > 0));
+    check('海岸插画延伸到月台外的页面背景', w.getComputedStyle(d.body, '::before').backgroundImage.includes(scene.querySelector('.coastal-landscape').src));
     const media = [...d.styleSheets[0].cssRules].filter(rule => rule.media?.mediaText.includes('prefers-color-scheme'));
     const originalMedia = media.map(rule => rule.media.mediaText);
     const readTheme = () => d.querySelector('input[name="theme"]:checked').value;
@@ -658,17 +663,18 @@ export default async function run(group = 'state') {
       for (const theme of ['system', 'light', 'dark']) {
         selectTheme(theme);
         const expected = theme === 'dark' || (theme === 'system' && dark);
-        check(`CSS系统${dark ? '深' : '浅'}色/选择${theme}`, w.getComputedStyle(d.body).backgroundColor === (expected ? 'rgb(16, 24, 39)' : 'rgb(234, 240, 248)') && w.getComputedStyle(root).colorScheme === (expected ? 'dark' : 'light'));
-        check(`主题${theme}/系统${dark}同步meta及纸张投影`, [...d.querySelectorAll('meta[name="theme-color"]')].every(meta => meta.content === ((theme === 'dark' || (theme === 'system' && meta.media.includes('dark'))) ? '#0d1526' : '#cfe0f2')) && w.getComputedStyle(d.querySelector('.card')).boxShadow !== 'none');
+        check(`CSS系统${dark ? '深' : '浅'}色/选择${theme}`, w.getComputedStyle(d.body).backgroundColor === (expected ? 'rgb(40, 31, 36)' : 'rgb(60, 48, 44)') && w.getComputedStyle(root).colorScheme === (expected ? 'dark' : 'light'));
+        check(`主题${theme}/系统${dark}同步meta及纸张投影`, [...d.querySelectorAll('meta[name="theme-color"]')].every(meta => meta.content === ((theme === 'dark' || (theme === 'system' && meta.media.includes('dark'))) ? '#281f24' : '#3c302c')) && w.getComputedStyle(d.querySelector('.card')).boxShadow !== 'none');
       }
     }
     media.forEach((rule, i) => { rule.media.mediaText = originalMedia[i]; });
     selectTheme('light');
     w.__setAtmos('dawn');
-    const lightScene = w.getComputedStyle(d.querySelector('.stage')).backgroundImage;
+    const lightScene = w.getComputedStyle(scene).filter;
     const lightTitle = w.getComputedStyle(d.querySelector('.masthead .brand-name')).color;
     selectTheme('dark');
-    check('深浅主题同时改变月台与纸外文字', lightScene !== w.getComputedStyle(d.querySelector('.stage')).backgroundImage && lightTitle === 'rgb(27, 35, 52)' && w.getComputedStyle(d.querySelector('.masthead .brand-name')).color === 'rgb(246, 242, 232)');
+    check('深浅主题同时改变月台与纸外文字', lightScene === 'none' && w.getComputedStyle(scene).filter.includes('brightness')
+      && lightTitle === 'rgb(247, 238, 219)' && w.getComputedStyle(d.querySelector('.masthead .brand-name')).color === 'rgb(255, 242, 220)');
     check('显式主题写入存储', w.localStorage.getItem(key) === 'dark');
     selectTheme('system');
     check('跟随系统清除覆盖值', w.localStorage.getItem(key) === null && !root.hasAttribute('data-theme'));
@@ -695,8 +701,8 @@ export default async function run(group = 'state') {
     const beforeApp = html.replace('<script src="/app.js"></script>', '');
     w.localStorage.setItem(key, 'dark');
     let p = await probePage(beforeApp);
-    check('外部app运行前已是深色且说明折叠', p.document.documentElement.dataset.theme === 'dark' && p.getComputedStyle(p.document.body).backgroundColor === 'rgb(16, 24, 39)' && !p.document.querySelector('details.board-more').open);
-    check('外部app运行前主题meta已同步', [...p.document.querySelectorAll('meta[name="theme-color"]')].every(m => m.content === '#0d1526'));
+    check('外部app运行前已是深色且说明折叠', p.document.documentElement.dataset.theme === 'dark' && p.getComputedStyle(p.document.body).backgroundColor === 'rgb(40, 31, 36)' && !p.document.querySelector('details.board-more').open);
+    check('外部app运行前主题meta已同步', [...p.document.querySelectorAll('meta[name="theme-color"]')].every(m => m.content === '#281f24'));
     w.localStorage.setItem(key, 'unknown');
     p = await probePage(beforeApp);
     check('无效主题忽略且说明默认折叠', !p.document.documentElement.hasAttribute('data-theme') && !p.document.querySelector('details.board-more').open);

@@ -193,7 +193,7 @@ function passScene() {
   stage.dataset.phase = 'departing';
   if (train) {
     train.getAnimations?.().forEach(animation => animation.cancel());
-    train.animate([{ translate: current && current !== 'none' ? current : '0px 0' }, { translate: '-170vw 0' }], { duration: 1000, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'both' });
+    train.animate([{ translate: current && current !== 'none' ? current : '0px 0' }, { translate: '110% 0' }], { duration: 1000, easing: 'cubic-bezier(.5,0,.8,.4)', fill: 'both' });
   }
   sceneDepartTimer = setTimeout(() => {
     if (stage.dataset.phase === 'departing') {
@@ -1915,7 +1915,7 @@ function applyTheme(theme) {
   document.querySelectorAll('input[name="theme"]').forEach(input => { input.checked = input.value === theme; });
   document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
     const dark = theme === 'dark' || (theme === 'system' && meta.media.includes('dark'));
-    meta.content = dark ? '#0d1526' : '#cfe0f2';
+    meta.content = dark ? '#281f24' : '#3c302c';
   });
   applyAtmosphere();
 }

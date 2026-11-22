@@ -22,6 +22,8 @@ const ASSETS = {
   '/': ['index.html', 'text/html'],
   '/style.css': ['style.css', 'text/css'],
   '/app.js': ['app.js', 'text/javascript'],
+  '/coastal/coast.webp': ['coastal/coast.webp', 'image/webp'],
+  '/coastal/express.webp': ['coastal/express.webp', 'image/webp'],
   '/icon.svg': ['icon.svg', 'image/svg+xml'],
   '/manifest.webmanifest': ['manifest.webmanifest', 'application/manifest+json'],
   '/apple-touch-icon.png': ['apple-touch-icon.png', 'image/png'],
