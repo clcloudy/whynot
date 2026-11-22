@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#192c2a">
+  <title>海风月台 · WhyNot 此刻线</title>
+  <link rel="stylesheet" href="preview.css">
+</head>
+<body>
+  <main>
+    <header>
+      <div class="brand"><span class="railmark" aria-hidden="true"><i></i><i></i><i></i></span>WhyNot<span class="line-name">此刻线</span></div>
+      <span class="service">WN–0417 <span>／</span> 海岸支线</span>
+    </header>
+    <section class="theatre" aria-label="海风月台交互动画">
+      <div class="screen">
+        <canvas id="film" role="img" aria-label="晚霞映着海岸，暖黄色车窗的现代列车驶入海风月台。"></canvas>
+      </div>
+      <div class="console">
+        <div>
+          <div class="status"><i></i><span id="status">准备进站</span></div>
+          <h1 id="heading" aria-live="polite">海风月台</h1>
+        </div>
+        <div id="options" aria-label="车票选项"></div>
+      </div>
+    </section>
+    <footer>
+      <ol class="route" aria-label="行程进度"><li>进站</li><li>选票</li><li>出票</li><li>发车</li></ol>
+      <button class="replay" id="replay" type="button"><span aria-hidden="true">↺</span> 重播进站</button>
+    </footer>
+    <p id="spoken" class="sr" role="status"></p>
+  </main>
+  <script src="film.js"></script>
+  <script src="preview.js"></script>
+</body>
+</html>

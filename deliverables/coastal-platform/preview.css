@@ -1,0 +1,32 @@
+:root{color-scheme:dark;--cream:#f7eedb;--muted:#b8c1ac;--brass:#e4b87a;--line:#48564d;font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif;background:#182925;color:var(--cream)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 55% 30%,#35423a 0%,#1d302b 58%,#142420 100%)}
+main{width:min(1400px,94vw);margin:auto;padding:0 0 20px}
+header,footer,.brand,.service,.status,.route,.replay{display:flex;align-items:center}
+header,footer{justify-content:space-between}
+header{height:66px}
+.brand{gap:10px;font:bold 24px/1 Georgia,serif;letter-spacing:-1.1px}
+.line-name{margin-left:5px;padding-left:15px;border-left:1px solid #677065;font:12px/1.2 "Microsoft YaHei",sans-serif;letter-spacing:.17em;color:#d5d8c5}
+.railmark{transform:skewX(-24deg);display:flex;align-items:center;gap:2px;height:21px}
+.railmark i{height:18px;width:4px;background:#e4b87a}.railmark i:first-child{height:11px}.railmark i:last-child{height:15px}
+.service,.status,.route,.replay{font-size:12px;letter-spacing:.09em}
+.service{font-family:Consolas,"Microsoft YaHei",monospace;color:#ced0bb;gap:10px}.service span{color:#829383}
+.theatre{border:1px solid #5c6656;border-radius:7px;overflow:hidden;box-shadow:0 16px 48px #10181347}
+.screen{width:100%;height:clamp(320px,min(51vw,65svh),720px);background:#624a42}
+canvas{display:block;width:100%;height:100%}
+.console{min-height:110px;padding:22px 32px;display:flex;align-items:center;justify-content:space-between;gap:24px;background:linear-gradient(115deg,#283d35,#24372f)}
+.status{gap:8px;font-size:11px;letter-spacing:.15em;color:#e7c498}
+.status i{width:6px;height:6px;border-radius:50%;background:#edb972;box-shadow:0 0 11px #f2ad5b90}
+h1{margin:7px 0 0;font:500 clamp(21px,2vw,30px)/1.35 "Songti SC","SimSun",serif;letter-spacing:.06em}
+#options{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:9px}
+button{cursor:pointer;color:inherit;font:inherit}button:focus-visible{outline:3px solid #ffc67a;outline-offset:3px}
+.pick{border:1px solid #7b8674;border-radius:4px;padding:10px 17px;background:#344b3e;color:#fbf0d7;font-size:14px;transition:background .18s}
+.pick:hover,.pick:focus-visible{background:#f0cc91;color:#23382d}
+.condition{font-size:13px;letter-spacing:.08em;color:#d4d9c8}
+footer{min-height:54px;color:#c5cbb9;gap:12px}.route{padding:0;margin:0;list-style:none;gap:0;font-size:11px}
+.route li{display:flex;align-items:center;gap:6px}.route li:before{content:"";width:5px;height:5px;border:1px solid #829180;border-radius:50%}
+.route li+li:after{content:"";position:absolute}.route li+li{margin-left:6px}.route li+li:before{margin-left:9px}.route li+li{border-left:1px solid #526356}
+.route .active{color:#f6ca8f}.route .active:before{background:#e9b876;border-color:#e9b876}
+.replay{gap:5px;border:0;background:none;padding:8px 0;color:var(--muted)}.replay:hover{color:var(--cream)}.replay span{font:20px Georgia}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(max-width:670px){main{width:94vw}header{height:56px}.brand{font-size:21px}.service{font-size:10px;gap:2px}.screen{height:clamp(315px,51svh,530px)}.console{min-height:147px;align-items:flex-start;justify-content:center;flex-direction:column;padding:15px 17px;gap:13px}h1{font-size:22px}#options{gap:6px;justify-content:flex-start}.pick{padding:8px 11px;font-size:13px}.route,.replay{font-size:10px}}
